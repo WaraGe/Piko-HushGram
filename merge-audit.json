@@ -1,0 +1,1715 @@
+{
+  "base": {
+    "repo": "crimera/piko",
+    "ref": "v3.12.0-dev.9",
+    "patchCount": 201,
+    "instagramVersion": "456.0.0.53.78"
+  },
+  "featureSource": {
+    "repo": "SysAdminDoc/HushGram",
+    "ref": "v0.0.23",
+    "patchCount": 212,
+    "instagramVersion": "457.0.0.55.73"
+  },
+  "firstPass": {
+    "hushgramOnlyByExactName": 209,
+    "overlapByExactName": 3,
+    "uniquePatchNames": [
+      {
+        "name": "Accent color",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "Allow screenshots",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Ambient light",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "App-only proxy",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Ask before a call",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Ask before a follow",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Ask before a like",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Ask before a refresh",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Ask for VP9 instead of AV1",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Auto scroll in Home",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Back closes the comment photo",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Back leaves Home",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Block likes, replies and posts in Ghost mode",
+        "category": "Ghost mode",
+        "dependencies": [
+          "Ask before a like",
+          "BytecodePatch",
+          "HushGram settings",
+          "Turn off double tap to like"
+        ]
+      },
+      {
+        "name": "Blur the bars around Reels",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Call blocker",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Carousel arrows",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Center names in chats",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Change the like animation",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Change version code",
+        "category": "Updates",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Chat bubbles",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Chat history tools",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Chat plus menu",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Clean up Reels",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Clear the media cache",
+        "category": "Settings",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Control taps and volume on Reels",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Control the reel above comments",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Copy links from chat buttons",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Data saver",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "Default playback quality",
+          "Full resolution photos",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Default playback quality",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Don't reply on comment tap",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Don't report Blend visits",
+        "category": "Ghost mode",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Don't report screenshots",
+        "category": "Ghost mode",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Don't save recent searches",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Don't send feed view history",
+        "category": "Ghost mode",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Don't send reel watch history",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Double tap to skip on Reels",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Download any reel",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "Download any story",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Download any video",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "Download voice messages",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Emoji style",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Expand captions",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Explore without personalization",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Find the reel you came from",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Font",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Full resolution photos",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Full screen Reels and Home",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Glass in chats",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Glass tab bar",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "GmsCore support",
+        "category": "Updates",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "Group Instagram's notifications",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide AI-labeled reels",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide Follow on feed posts",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide Follow on stories",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide Followers and Following on profiles",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide GIFs in comments",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide Instagram Plus prompts",
+        "category": "Ads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide Instants",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide Made with Edits",
+        "category": "Ads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide Meta AI",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide New message button and suggestions",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide Notes on profile pictures",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide Reels in the feed",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide activity bubbles",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide ads",
+        "category": "Ads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide captions",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide comments",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide group buttons on the share sheet",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide highlights",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide lives in Reels",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide paid partnership Reels",
+        "category": "Ads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide posts when you block someone",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide profile banners",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide profile tabs",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide reels by caption words",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide reels with few views",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide reels you've seen",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide rows in Instagram's settings",
+        "category": "Settings",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide suggested accounts in DMs",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide suggested accounts in Reels",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide suggested people on profiles",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide suggested posts",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide suggested stories",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide that you're typing",
+        "category": "Ghost mode",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the 2x popup on Reels",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the Community Standards reminder",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the Explore grid",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the Reels tab",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the Repost button",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the Share button",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the Threads button",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the audio icon on posts",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the comment emoji row",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the home feed",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the line under names",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the notes row",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the reply box on stories",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide the search bar in Messages",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hide your active status",
+        "category": "Ghost mode",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Hold for 2x on feed videos",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Home header text",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "HushGram launch screen",
+        "category": "Settings",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "HushGram settings",
+        "category": "Settings",
+        "dependencies": [
+          "BytecodePatch"
+        ]
+      },
+      {
+        "name": "Install next to Instagram",
+        "category": "Updates",
+        "dependencies": [
+          "BytecodePatch",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "Jump a profile's posts to a date",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep HDR on photo uploads",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep HDR on video uploads",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep Home's top bar",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep Reels auto scroll on",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep a seek bar on Reels",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep in chat",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep online history",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep photo locations from Instagram",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep playing in the background",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "Keep stories playing while zooming",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep story buttons below the story",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep story viewers",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep the Reels top bar",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep the reel speed",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep the tab bar on a reel's profile",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep the tab bar on reel links",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Keep your place in Home",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Let the screen sleep when a reel stops",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Lock your messages",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Long press to zoom",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Loop a story",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Mark one-time photos and videos",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Message box buttons",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Open comment GIFs full screen",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "Save comment photo"
+        ]
+      },
+      {
+        "name": "Open comments without the keyboard",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Open links in external browser",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Open reel links on that reel",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Phone layout on big screens",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Pick the app icon",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "Pinch to zoom on Reels",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Preview chats",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Primary and General tabs",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Profile posts as a list",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Pure black dark mode",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "Read messages without the seen receipt",
+        "category": "Ghost mode",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Record calls",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Reels on Home below the name",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Remove build expired popup",
+        "category": "Updates",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Remove the advertising ID",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "ResourcePatch"
+        ]
+      },
+      {
+        "name": "Remove the empty space at the bottom",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Restore trust on re-signed builds",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Resume long videos",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Rounded post corners",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Run without Play services",
+        "category": "Updates",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Sanitize sharing links",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Save comment photo",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Save in the post menu",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Save profile picture",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Saved on your profile",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Search blocked accounts",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Search comments",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "See who a story mentions",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Seek bar on feed videos",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings",
+          "Stop swiping between tabs"
+        ]
+      },
+      {
+        "name": "Seek bar on stories",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Select all in Your activity",
+        "category": "Settings",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Sent follow requests",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Shorter Active now",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Show a post's exact time",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Show a reel's exact time",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Show a story's exact time",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Show all recent searches",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Show hidden like counts",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Show if a profile follows you",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Show when someone was last active",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Skip the ad data reminder",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Skip the collections tray",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Skip the contacts and location popups",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Smooth story opening",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Sort reels on profiles",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Speed button on stories",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Split the notes row",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Spoof location",
+        "category": "Privacy",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Start Home on Following",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Start feed videos with sound",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Start on x86 devices",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Start reels with sound",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Start stories with sound",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Stop Reels scrolling",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Stop Story auto-advance",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Stop background wake-ups",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Stop swipe to create",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Stop swipe up to reply",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Stop swiping between tabs",
+        "category": "Feed",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Stop videos looping",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Stories priority",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Story ring size",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Story rings on saved posts",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Story text fonts",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Swipe left to open the profile",
+        "category": "Profiles",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Swipe through a chat's photos and posts",
+        "category": "Interaction",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Swipe through a chat's reels",
+        "category": "Messages",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Tab bar layout",
+        "category": "Interface",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Tap a feed video to pause it",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Tap to play",
+        "category": "Playback",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Thicker story progress bar",
+        "category": "Stories",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Three-dot menu items",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Translate comments automatically",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Turn off HDR brightness boosts",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Turn off double tap to like",
+        "category": "Reels",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Upload stories at full quality",
+        "category": "Downloads",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Use the highest refresh rate",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "View DM photos and videos anonymously",
+        "category": "Ghost mode",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Watch again in the feed",
+        "category": "Fixes",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      },
+      {
+        "name": "Zoom comment photos",
+        "category": "Comments",
+        "dependencies": [
+          "BytecodePatch",
+          "HushGram settings"
+        ]
+      }
+    ]
+  },
+  "integrationRisks": [
+    "Piko uses Morphe Gradle plugin 1.3.4; HushGram uses 2.0.0.",
+    "Piko and HushGram use different extension/settings namespaces; a source port is required.",
+    "Piko font implementation must be preserved; do not import HushGram Font over it.",
+    "Exact patch-name comparison is not semantic equivalence; inspect implementations and dependencies before porting.",
+    "The release manifests target different Instagram versions; select and test a target APK before declaring compatibility.",
+    "Do not concatenate .mpp archives blindly; validate bundle structure and patch metadata."
+  ],
+  "status": "audit-only; no merged .mpp built yet"
+}
