@@ -29,7 +29,7 @@ jobs:
         working-directory: piko
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew --no-daemon clean buildAndroid
+        run: bash ./gradlew --no-daemon clean buildAndroid
       - uses: actions/upload-artifact@v4
         with:
           name: piko-dev9-mpp
