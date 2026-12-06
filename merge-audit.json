@@ -7,7 +7,7 @@
       "instagramPatches": 72,
       "xPatches": 130,
       "instagramTarget": "456.0.0.53.78",
-      "note": "X count is excluded from this integration; one manifest patch is shared across package targets."
+      "countingNote": "One manifest entry is shared across package targets; counts by package therefore sum to 202 while total entries are 201."
     },
     "hushgram": {
       "repository": "SysAdminDoc/HushGram",
@@ -36,40 +36,171 @@
       "name": "Piko-HushGram-456",
       "instagramVersion": "456.0.0.53.78",
       "base": "Piko v3.12.0-dev.9",
-      "compatibility": "Piko manifest target matches; HushGram code must be individually ported/backported and validated"
+      "compatibility": "Piko base target; HushGram patches require per-patch backport and build verification."
     },
     {
       "name": "Piko-HushGram-457",
       "instagramVersion": "457.0.0.55.73",
       "base": "Piko v3.12.0-dev.9",
-      "compatibility": "HushGram manifest target matches; Piko base patches need forward-port/compatibility verification"
+      "compatibility": "HushGram target; Piko base patches require forward compatibility verification."
     }
   ],
-  "firstPassExactNameComparison": {
+  "exactNameComparison": {
     "hushgramPatchNamesAbsentFromPiko": 209,
-    "overlappingNames": [
+    "exactNameOverlaps": [
       "Copy comment",
       "View live anonymously",
       "View stories anonymously"
     ],
-    "note": "Name-only comparison is preliminary. Semantic overlap, bytecode fingerprints, settings, resource hooks, and dependencies must be reviewed before import."
+    "note": "The two anonymous-view names also exist in Piko, despite missing descriptions in Piko's manifest. These are not safe to import as duplicate independent patches."
   },
-  "integrationRisks": [
-    "Piko uses app.morphe.patches Gradle plugin 1.3.4; HushGram uses 2.0.0.",
-    "Piko patch Kotlin package root is app.crimera.patches; HushGram patch package root is app.morphe.patches.instagram.",
-    "Piko Instagram extension namespace is app.morphe.extension.instagram; HushGram uses app.hushgram.extension.instagram.",
-    "Piko settings registry and HushGram settings system are different; HushGram settings must be ported into Piko's registry.",
-    "Preserve Piko's custom font implementation unchanged; HushGram Font must not be imported.",
-    "HushGram v0.0.23 only declares Instagram 457.0.0.55.73; no compatibility claim for 456 without a backport.",
-    "Piko v3.12.0-dev.9 only declares Instagram 456.0.0.53.78; 457 output requires forward-port and independent validation.",
-    "Do not concatenate .mpp files; build from a reconciled source tree."
-  ],
+  "semanticOverlapReview": {
+    "mustPreservePikoImplementationOrMergeCarefully": [
+      {
+        "piko": "Custom font",
+        "hushgram": "Font",
+        "decision": "Exclude HushGram Font; keep Piko font patch and all its implementation."
+      },
+      {
+        "piko": "Change app icon",
+        "hushgram": "Pick the app icon",
+        "decision": "Likely functional overlap; inspect code and retain Piko implementation unless HushGram adds a genuinely missing option."
+      },
+      {
+        "piko": "Disable ads",
+        "hushgram": "Hide ads",
+        "decision": "Likely overlap; compare ad surfaces and options before deciding whether HushGram broadens coverage."
+      },
+      {
+        "piko": "Download media",
+        "hushgram": "Download any reel / Download any story / Download any video / Full resolution photos",
+        "decision": "Shared download domain but potentially distinct media handlers; compare exact entry points and avoid duplicate menu actions."
+      },
+      {
+        "piko": "Download voice message",
+        "hushgram": "Download voice messages",
+        "decision": "Likely duplicate; compare behavior and settings."
+      },
+      {
+        "piko": "Disable screenshot detection",
+        "hushgram": "Allow screenshots / Don't report screenshots",
+        "decision": "Related but not necessarily identical: allow screenshot capture vs suppress screenshot reporting; do not collapse without code review."
+      },
+      {
+        "piko": "Disable typing status",
+        "hushgram": "Hide that you're typing",
+        "decision": "Likely duplicate behavior; compare scope and settings."
+      },
+      {
+        "piko": "Disable double tap like",
+        "hushgram": "Turn off double tap to like / Ask before a like / Block likes, replies and posts in Ghost mode",
+        "decision": "Overlapping interaction controls; preserve Piko toggle and port only distinct confirmation/ghost-mode behavior."
+      },
+      {
+        "piko": "Disable swipe to create",
+        "hushgram": "Stop swipe to create",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "Disable Reels scrolling",
+        "hushgram": "Stop Reels scrolling",
+        "decision": "Likely duplicate; compare target methods and settings."
+      },
+      {
+        "piko": "Disable story flipping",
+        "hushgram": "Stop Story auto-advance",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "Loop story",
+        "hushgram": "Loop a story",
+        "decision": "Exact behavioral overlap despite name variation."
+      },
+      {
+        "piko": "Hide story follow button",
+        "hushgram": "Hide Follow on stories",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "Hide suggested content",
+        "hushgram": "Hide suggested stories / Hide suggested accounts in Reels / Hide suggested posts",
+        "decision": "Piko implementation covers some suggested surfaces but HushGram splits surfaces; retain only uncovered surfaces."
+      },
+      {
+        "piko": "Hide notes tray",
+        "hushgram": "Hide the notes row",
+        "decision": "Likely duplicate or adjacent; compare DM placement."
+      },
+      {
+        "piko": "Hide group creation button on sharesheet",
+        "hushgram": "Hide group buttons on the share sheet",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "Hide reshare button",
+        "hushgram": "Hide the Repost button",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "Hide share button",
+        "hushgram": "Hide the Share button",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "Hide Reels comment bar / Disable comments",
+        "hushgram": "Hide comments / Hide the comment emoji row / Don't reply on comment tap",
+        "decision": "Different granularity; preserve Piko controls and import only distinct sub-controls."
+      },
+      {
+        "piko": "Open links externally",
+        "hushgram": "Open links in external browser",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "Sanitize share links",
+        "hushgram": "Sanitize sharing links",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "Theme",
+        "hushgram": "Pure black dark mode / Accent color / Glass tab bar",
+        "decision": "Partial overlap only; HushGram may add accent and glass styles not present in Piko."
+      },
+      {
+        "piko": "Change like animation",
+        "hushgram": "Change the like animation",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "Customise story ring size",
+        "hushgram": "Story ring size",
+        "decision": "Likely duplicate."
+      },
+      {
+        "piko": "View story mentions",
+        "hushgram": "See who a story mentions",
+        "decision": "Likely duplicate."
+      }
+    ],
+    "caveat": "This is a manifest-description semantic pass, not yet a bytecode/source proof. Each candidate must be checked against implementation files before code is ported."
+  },
+  "buildArchitecture": {
+    "pikoGradlePlugin": "app.morphe.patches 1.3.4",
+    "hushgramGradlePlugin": "app.morphe.patches 2.0.0",
+    "pikoNamespace": "app.morphe.extension.instagram",
+    "hushgramNamespace": "app.hushgram.extension.instagram",
+    "pikoPatchPackageRoot": "app.crimera.patches",
+    "hushgramPatchPackageRoot": "app.morphe.patches.instagram",
+    "requiredApproach": "Port selected HushGram patch implementations and settings into Piko's existing extension/settings registry; do not merge .mpp archives."
+  },
   "sourceInventory": {
     "pikoInstagramPatchKotlinFiles": 192,
     "hushgramInstagramPatchKotlinFiles": 434
   },
   "status": {
-    "audit": "manifest-scope-corrected",
+    "manifestScopeAndCounts": "verified",
+    "exactAndSemanticOverlapPass": "initial-pass-complete",
+    "sourceLevelOverlapProof": "not completed",
     "sourcePort": "not started",
     "build456": "not built",
     "build457": "not built",
