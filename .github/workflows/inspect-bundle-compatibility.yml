@@ -54,7 +54,7 @@ jobs:
         working-directory: hushgram
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew --no-daemon clean buildAndroid
+        run: bash ./gradlew --no-daemon clean buildAndroid
       - uses: actions/upload-artifact@v4
         with:
           name: hushgram-0023-mpp
