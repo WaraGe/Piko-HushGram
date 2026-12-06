@@ -30,7 +30,8 @@ See [merge-audit.json](merge-audit.json) for release pins, patch-name comparison
 
 ### Important findings
 
-- Piko's release manifest targets Instagram `456.0.0.53.78`; HushGram `v0.0.23` targets `457.0.0.55.73`.
+- Piko Dev9 manifest contains **72 Instagram patches** and **130 X patches** (201 total entries, including one shared cross-package entry). This integration is **Instagram-only**: all X/NewX patches and X-only dependencies are excluded.
+- HushGram `v0.0.23` contains **212 Instagram patches** and targets `457.0.0.55.73`; Piko Dev9 targets `456.0.0.53.78`.
 - First-pass exact-name comparison found 209 HushGram patch names absent from Piko. This is not a claim that all 209 are safe to import: semantic overlap and dependency review is required.
 - Piko and HushGram use different patch source package roots and settings/extension namespaces.
 - Their Morphe Gradle plugin versions differ (Piko 1.3.4; HushGram 2.0.0), so this is a source port, not a binary archive concatenation.
@@ -39,6 +40,7 @@ See [merge-audit.json](merge-audit.json) for release pins, patch-name comparison
 
 - [x] Repository and write access confirmed
 - [x] Source tags pinned and manifests compared
+- [x] Corrected patch counts and explicitly excluded X/NewX scope
 - [x] Two requested target versions recorded
 - [ ] Semantic overlap and dependency review
 - [ ] Port HushGram-only implementations
