@@ -66,16 +66,16 @@ jobs:
           python3 - <<'PY'
           import json
           from pathlib import Path
-          notice = Path("hushgram/NOTICE").read_text(encoding="utf-8").replace("\\r\\n", "\\n")
+          notice = Path("hushgram/NOTICE").read_text(encoding="utf-8").replace("\r\n", "\n")
           target = Path("piko/extensions/instagram/build/generated/source/licenseNotice/app/hushgram/extension/instagram/settings/LicenseNotice.java")
           target.parent.mkdir(parents=True, exist_ok=True)
           target.write_text(
-              "package app.hushgram.extension.instagram.settings;\\n\\n"
-              "/** Generated from HushGram NOTICE for the isolated source-port build. */\\n"
-              "public final class LicenseNotice {\\n"
-              "    public static final String TEXT = " + json.dumps(notice, ensure_ascii=True) + ";\\n"
-              "    private LicenseNotice() {}\\n"
-              "}\\n",
+              "package app.hushgram.extension.instagram.settings;\n\n"
+              "/** Generated from HushGram NOTICE for the isolated source-port build. */\n"
+              "public final class LicenseNotice {\n"
+              "    public static final String TEXT = " + json.dumps(notice, ensure_ascii=True) + ";\n"
+              "    private LicenseNotice() {}\n"
+              "}\n",
               encoding="utf-8",
           )
           PY
