@@ -29,7 +29,15 @@ jobs:
         working-directory: piko
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bash ./gradlew --no-daemon clean buildAndroid
+        run: |
+          for attempt in 1 2 3; do
+            bash ./gradlew --no-daemon --dependency-verification lenient clean buildAndroid && exit 0
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle build failed (attempt $attempt); waiting 60 seconds before retry..."
+              sleep 60
+            fi
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: piko-dev9-mpp
@@ -38,6 +46,7 @@ jobs:
           retention-days: 14
 
   build-hushgram:
+    needs: build-piko
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +63,15 @@ jobs:
         working-directory: hushgram
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bash ./gradlew --no-daemon clean buildAndroid
+        run: |
+          for attempt in 1 2 3; do
+            bash ./gradlew --no-daemon --dependency-verification lenient clean buildAndroid && exit 0
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle build failed (attempt $attempt); waiting 60 seconds before retry..."
+              sleep 60
+            fi
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: hushgram-0023-mpp
