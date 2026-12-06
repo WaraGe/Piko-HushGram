@@ -1,0 +1,127 @@
+name: Inspect Piko + HushGram bundle compatibility
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-bundle-compatibility.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build-piko:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: crimera/piko
+          ref: v3.12.0-dev.9
+          path: piko
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Piko Dev9
+        working-directory: piko
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew --no-daemon clean buildAndroid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piko-dev9-mpp
+          path: piko/patches/build/libs/*.mpp
+          if-no-files-found: error
+          retention-days: 14
+
+  build-hushgram:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: SysAdminDoc/HushGram
+          ref: v0.0.23
+          path: hushgram
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build HushGram 0.0.23
+        working-directory: hushgram
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew --no-daemon clean buildAndroid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hushgram-0023-mpp
+          path: hushgram/patches/build/libs/*.mpp
+          if-no-files-found: error
+          retention-days: 14
+
+  inspect:
+    needs: [build-piko, build-hushgram]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: piko-dev9-mpp
+          path: input/piko
+      - uses: actions/download-artifact@v4
+        with:
+          name: hushgram-0023-mpp
+          path: input/hushgram
+      - name: Compare archive contents and runtime metadata
+        run: |
+          python3 - <<'PY'
+          import json, zipfile, hashlib
+          from pathlib import Path
+          p = next(Path("input/piko").glob("*.mpp"))
+          h = next(Path("input/hushgram").glob("*.mpp"))
+          def inspect(path):
+              with zipfile.ZipFile(path) as z:
+                  names = set(z.namelist())
+                  manifest = z.read("META-INF/MANIFEST.MF").decode("utf-8", "replace")
+                  classes = {n for n in names if n.endswith(".class")}
+                  resources = {n for n in names if not n.endswith(".class") and not n.startswith("META-INF/")}
+                  return names, classes, resources, manifest
+          pn, pc, pr, pm = inspect(p)
+          hn, hc, hr, hm = inspect(h)
+          common = pn & hn
+          duplicate_classes = sorted(n for n in common if n.endswith(".class"))
+          differing = []
+          with zipfile.ZipFile(p) as pz, zipfile.ZipFile(h) as hz:
+              for name in duplicate_classes:
+                  if hashlib.sha256(pz.read(name)).digest() != hashlib.sha256(hz.read(name)).digest():
+                      differing.append(name)
+          report = {
+              "piko": {"file": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                       "entries": len(pn), "classes": len(pc), "manifest": pm},
+              "hushgram": {"file": str(h), "sha256": hashlib.sha256(h.read_bytes()).hexdigest(),
+                           "entries": len(hn), "classes": len(hc), "manifest": hm},
+              "shared_entry_count": len(common),
+              "shared_class_count": len(duplicate_classes),
+              "different_shared_class_count": len(differing),
+              "different_shared_classes": differing,
+              "hushgram_only_class_count": len(hc - pc),
+              "piko_only_class_count": len(pc - hc),
+              "shared_resource_count": len((pr & hr)),
+              "hushgram_only_resources": sorted(hr - pr)[:300],
+              "piko_only_resources": sorted(pr - hr)[:300],
+              "warning": "This is a compatibility inspection only; it is not a merged MPP."
+          }
+          Path("bundle-compatibility-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps({k:v for k,v in report.items() if k not in ("hushgram_only_resources","piko_only_resources","different_shared_classes")}, indent=2))
+          print("Different shared classes (first 100):")
+          print("\n".join(differing[:100]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piko-hushgram-bundle-compatibility-report
+          path: bundle-compatibility-report.json
+          if-no-files-found: error
+          retention-days: 14
