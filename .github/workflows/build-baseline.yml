@@ -1,0 +1,57 @@
+name: Build Piko Dev9 baseline (Instagram scope)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-baseline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build:
+    name: Compile Piko Dev9 baseline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout integration audit repository
+        uses: actions/checkout@v4
+
+      - name: Checkout Piko Dev9 source
+        uses: actions/checkout@v4
+        with:
+          repository: crimera/piko
+          ref: v3.12.0-dev.9
+          path: piko
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Piko patch bundle
+        working-directory: piko
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew --no-daemon clean buildAndroid
+
+      - name: Verify bundle exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          find piko/patches/build/libs -maxdepth 1 -type f -name '*.mpp' -print -quit | grep -q .
+          sha256sum piko/patches/build/libs/*.mpp
+
+      - name: Upload baseline bundle for comparison only
+        uses: actions/upload-artifact@v4
+        with:
+          name: piko-dev9-baseline-not-merged
+          path: piko/patches/build/libs/*.mpp
+          if-no-files-found: error
+          retention-days: 14
