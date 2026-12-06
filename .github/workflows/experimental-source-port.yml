@@ -40,6 +40,18 @@ jobs:
             mkdir -p piko/patches/src/main/kotlin/app/morphe/util
             cp -an hushgram/patches/src/main/kotlin/app/morphe/util/. piko/patches/src/main/kotlin/app/morphe/util/
           fi
+          # HushGram's Instagram extension compiles against its separate shared library.
+          # Port those shared Java sources into Piko's existing shared-library module so the
+          # Instagram extension sees them on the same compileOnly(project(":extensions:shared:library")) classpath.
+          mkdir -p piko/extensions/shared/library/src/main/java/app/hushgram
+          cp -a hushgram/extensions/shared/library/src/main/java/app/hushgram/. piko/extensions/shared/library/src/main/java/app/hushgram/
+          if [ -d hushgram/extensions/shared/library/src/main/l10n ]; then
+            mkdir -p piko/extensions/shared/library/src/main/l10n
+            cp -an hushgram/extensions/shared/library/src/main/l10n/. piko/extensions/shared/library/src/main/l10n/
+          fi
+          if [ -d hushgram/extensions/shared/library/src/main/res ]; then
+            cp -an hushgram/extensions/shared/library/src/main/res/. piko/extensions/shared/library/src/main/res/
+          fi
           mkdir -p piko/extensions/instagram/src/main/java/app/hushgram
           cp -a hushgram/extensions/instagram/src/main/java/app/hushgram/. piko/extensions/instagram/src/main/java/app/hushgram/
           if [ -d hushgram/extensions/instagram/src/main/res ]; then
