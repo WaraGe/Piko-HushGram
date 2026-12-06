@@ -204,6 +204,49 @@
     "sourcePort": "not started",
     "build456": "not built",
     "build457": "not built",
-    "validation": "not performed"
-  }
+    "validation": "not performed",
+    "semanticOverlapReview": "source-checked-initial-five-pairs"
+  },
+  "semanticSourceChecks": [
+    {
+      "pair": "Piko Disable ads vs HushGram Hide ads",
+      "finding": "Both patch Instagram ad insertion, but HushGram additionally explicitly handles sponsored feed posts and comment-sheet ad/card surfaces. This is not a simple duplicate; candidate is to port HushGram's additional surfaces into the existing Piko ad patch/settings rather than ship a second toggle.",
+      "sources": [
+        "crimera/piko: patches/src/main/kotlin/app/crimera/patches/instagram/ads/DisableAdsPatch.kt",
+        "SysAdminDoc/HushGram: patches/src/main/kotlin/app/morphe/patches/instagram/ads/HideAdsPatch.kt"
+      ]
+    },
+    {
+      "pair": "Piko Change app icon vs HushGram Pick the app icon",
+      "finding": "Both manage launcher components and custom icon selection. HushGram's code routes every PackageManager component-enable call through an extension stand-in, covering more call sites. Merge as one Piko icon feature only after checking Piko extension bridge; do not import a duplicate UI/settings toggle.",
+      "sources": [
+        "crimera/piko: patches/src/main/kotlin/app/crimera/patches/instagram/misc/appicon/ChangeAppIconPatch.kt",
+        "SysAdminDoc/HushGram: patches/src/main/kotlin/app/morphe/patches/instagram/misc/icon/PickAppIconPatch.kt"
+      ]
+    },
+    {
+      "pair": "Piko View stories anonymously vs HushGram View stories anonymously",
+      "finding": "Same core privacy function, but HushGram implementation includes optional Mark as seen, optional mark-seen-on-reply/like, local story-ring state preservation, tray ordering, and Ghost mode integration. Piko implementation has its own request/seen hooks. Candidate is a careful feature-level merge, not importing the whole second patch.",
+      "sources": [
+        "crimera/piko: patches/src/main/kotlin/app/crimera/patches/instagram/links/privacy/ViewStoriesAnonymouslyPatch.kt",
+        "SysAdminDoc/HushGram: patches/src/main/kotlin/app/morphe/patches/instagram/stories/seen/ViewStoriesAnonymouslyPatch.kt"
+      ]
+    },
+    {
+      "pair": "Piko Custom font vs HushGram Font",
+      "finding": "Both are full app font replacement systems. Per user requirement, HushGram Font is excluded and Piko font patch and extension implementation remain untouched.",
+      "sources": [
+        "Piko Instagram extension patches/customise/font/*",
+        "SysAdminDoc/HushGram: patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt"
+      ]
+    },
+    {
+      "pair": "Piko Copy comment vs HushGram Copy comment",
+      "finding": "Same menu action family; Piko patch adds comment text/author copy buttons. HushGram exposes optional author-copy status and integrates with its extension/settings framework. Keep Piko patch unless HushGram's implementation offers a verified additional UI behavior.",
+      "sources": [
+        "crimera/piko: patches/src/main/kotlin/app/crimera/patches/instagram/misc/comment/copyComment/CopyCommentPatch.kt",
+        "SysAdminDoc/HushGram: patches/src/main/kotlin/app/morphe/patches/instagram/misc/comment/CopyCommentPatch.kt"
+      ]
+    }
+  ]
 }
