@@ -61,6 +61,35 @@ jobs:
             mkdir -p piko/extensions/instagram/src/test
             cp -an hushgram/extensions/instagram/src/test/. piko/extensions/instagram/src/test/
           fi
+          # HushGram generates LicenseNotice.java from its root NOTICE during Gradle builds.
+          # Piko does not define that generator, so reproduce the exact generated constant here.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          notice = Path("hushgram/NOTICE").read_text(encoding="utf-8").replace("\\r\\n", "\\n")
+          target = Path("piko/extensions/instagram/build/generated/source/licenseNotice/app/hushgram/extension/instagram/settings/LicenseNotice.java")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_text(
+              "package app.hushgram.extension.instagram.settings;\\n\\n"
+              "/** Generated from HushGram NOTICE for the isolated source-port build. */\\n"
+              "public final class LicenseNotice {\\n"
+              "    public static final String TEXT = " + json.dumps(notice, ensure_ascii=True) + ";\\n"
+              "    private LicenseNotice() {}\\n"
+              "}\\n",
+              encoding="utf-8",
+          )
+          PY
+          # Register generated source with the Android Java compilation.
+          cat >> piko/extensions/instagram/build.gradle.kts <<'GRADLE'
+          
+          androidComponents {
+              onVariants { variant ->
+                  variant.sources.java?.addStaticSourceDirectory(
+                      layout.buildDirectory.dir("generated/source/licenseNotice").get().asFile.absolutePath
+                  )
+              }
+          }
+          GRADLE
           echo "HushGram Kotlin files copied:"
           find piko/patches/src/main/kotlin/app/morphe/patches/instagram -name '*.kt' | wc -l
           echo "HushGram extension files copied:"
