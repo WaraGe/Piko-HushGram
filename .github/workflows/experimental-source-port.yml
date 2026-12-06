@@ -1,0 +1,73 @@
+name: Experimental HushGram source port into Piko
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+jobs:
+  port-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: crimera/piko
+          ref: v3.12.0-dev.9
+          path: piko
+      - uses: actions/checkout@v4
+        with:
+          repository: SysAdminDoc/HushGram
+          ref: v0.0.23
+          path: hushgram
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Port HushGram source into isolated Piko checkout
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p piko/patches/src/main/kotlin/app/morphe/patches
+          cp -a hushgram/patches/src/main/kotlin/app/morphe/patches/instagram piko/patches/src/main/kotlin/app/morphe/patches/
+          if [ -d hushgram/patches/src/main/kotlin/app/morphe/patches/shared ]; then
+            mkdir -p piko/patches/src/main/kotlin/app/morphe/patches/shared
+            cp -an hushgram/patches/src/main/kotlin/app/morphe/patches/shared/. piko/patches/src/main/kotlin/app/morphe/patches/shared/
+          fi
+          if [ -d hushgram/patches/src/main/kotlin/app/morphe/util ]; then
+            mkdir -p piko/patches/src/main/kotlin/app/morphe/util
+            cp -an hushgram/patches/src/main/kotlin/app/morphe/util/. piko/patches/src/main/kotlin/app/morphe/util/
+          fi
+          mkdir -p piko/extensions/instagram/src/main/java/app/hushgram
+          cp -a hushgram/extensions/instagram/src/main/java/app/hushgram/. piko/extensions/instagram/src/main/java/app/hushgram/
+          if [ -d hushgram/extensions/instagram/src/main/res ]; then
+            cp -an hushgram/extensions/instagram/src/main/res/. piko/extensions/instagram/src/main/res/
+          fi
+          if [ -d hushgram/extensions/instagram/src/test ]; then
+            mkdir -p piko/extensions/instagram/src/test
+            cp -an hushgram/extensions/instagram/src/test/. piko/extensions/instagram/src/test/
+          fi
+          echo "HushGram Kotlin files copied:"
+          find piko/patches/src/main/kotlin/app/morphe/patches/instagram -name '*.kt' | wc -l
+          echo "HushGram extension files copied:"
+          find piko/extensions/instagram/src/main/java/app/hushgram -type f | wc -l
+      - name: Compile experimental port against Piko toolchain
+        working-directory: piko
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ./gradlew --no-daemon --dependency-verification lenient :patches:compileKotlin :extensions:instagram:compileReleaseJavaWithJavac
+      - name: Build experimental MPP
+        if: success()
+        working-directory: piko
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ./gradlew --no-daemon --dependency-verification lenient buildAndroid
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experimental-piko-hushgram-port
+          path: |
+            piko/patches/build/libs/*.mpp
+            piko/patches/build/reports/
+            piko/extensions/instagram/build/reports/
+          if-no-files-found: warn
+          retention-days: 14
