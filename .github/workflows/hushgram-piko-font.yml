@@ -26,26 +26,48 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Isolate Piko font patch on HushGram base
+      - name: Prepare HushGram-first font adapter
         shell: bash
         run: |
           set -euxo pipefail
-          # Disable HushGram's original font hook without touching other HushGram patches.
+          # Keep HushGram's working settings, font picker and storage infrastructure.
+          # Only Piko's font substitution logic is the target of the future adapter.
+          # Avoid copying Piko's Settings, SharedPref and other incompatible classes.
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt")
-          s = p.read_text()
-          assert 'val fontPatch = bytecodePatch(' in s
-          s = s.replace('val fontPatch = bytecodePatch(', 'val fontPatch = bytecodePatch(')
-          s = s.replace('    default = true,\n) {\n    category("Interface")', '    default = false,\n) {\n    category("Interface")', 1)
-          p.write_text(s)
+          import json
+          piko = Path("piko/extensions/instagram/src/main/java/app/morphe/extension/instagram/patches/customise/font/CustomFont.java").read_text()
+          hush = Path("hushgram/extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/Fonts.java")
+          source = hush.read_text()
+          assert "public final class Fonts" in source
+          assert "static Typeface styled(" in source
+          assert "private static final String[] INTERFACE_FONT_NAMES" in piko
+          # Piko distinguishes interface font descriptors from creative/content fonts.
+          # Bring that isolated classification into HushGram's own font runtime, rather
+          # than introducing Piko's incompatible preferences and patch registration.
+          begin = piko.index("private static final String[] INTERFACE_FONT_NAMES")
+          stop = piko.index("};", begin) + 2
+          names = piko[begin:stop].replace("private static final", "private static final", 1)
+          anchor = "public final class Fonts {"
+          assert source.count(anchor) == 1
+          source = source.replace(anchor, anchor + "\\n    // Interface font families from Piko; used by the font adapter.\\n    " + names + "\\n", 1)
+          # This helper is isolated and deliberately leaves content fonts untouched.
+          helper = """
+              /** Piko's interface-versus-content font distinction. */
+              private static boolean pikoInterfaceFontName(String name) {
+                  if (name == null) return false;
+                  String normalized = name.toUpperCase(java.util.Locale.ROOT);
+                  for (String prefix : INTERFACE_FONT_NAMES) {
+                      if (normalized.contains(prefix)) return true;
+                  }
+                  return false;
+              }
+          """
+          source = source.replace(names + "\\n", names + "\\n" + helper, 1)
+          hush.write_text(source)
+          print("Piko interface font classification isolated; HushGram settings and storage unchanged")
           PY
-          mkdir -p hushgram/patches/src/main/kotlin/app/crimera/patches/instagram/misc/customise
-          cp -a piko/patches/src/main/kotlin/app/crimera/patches/instagram/misc/customise/font hushgram/patches/src/main/kotlin/app/crimera/patches/instagram/misc/customise/
-          mkdir -p hushgram/extensions/instagram/src/main/java/app/morphe/extension/instagram/patches/customise
-          cp -a piko/extensions/instagram/src/main/java/app/morphe/extension/instagram/patches/customise/font hushgram/extensions/instagram/src/main/java/app/morphe/extension/instagram/patches/customise/
-          echo "Copied Piko font Kotlin and Java sources; compiling against HushGram to identify API adapters."
-      - name: Compile HushGram with Piko font sources
+      - name: Compile focused HushGram font adapter
         working-directory: hushgram
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
