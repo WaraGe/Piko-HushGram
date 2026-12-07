@@ -33,7 +33,7 @@ source = source.replace(names + chr(10), names + chr(10) + helper, 1)
 # Preserve HushGram's picker and font-style preservation.
 font_patch = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt")
 kotlin = font_patch.read_text()
-kotlin = kotlin.replace("        swapFonts()" + chr(10), "        swapFonts()" + chr(10) + "        hookPikoTypefaceRepository()" + chr(10) + "        hookPikoReactNativeFont()" + chr(10), 1)
+kotlin = kotlin.replace("        swapFonts()" + chr(10), "        swapFonts()" + chr(10) + "        hookPikoTypefaceRepository()" + chr(10) + "        hookPikoReactNativeFont()" + chr(10) + "        hookPikoComposeTypeface()" + chr(10), 1)
 marker = "private fun refuse(why: String): Nothing"
 hook = """
 /** Piko's TypefaceRepository resolver path, adapted to HushGram's font runtime. */
@@ -88,6 +88,39 @@ kotlin = kotlin.replace(marker, rn_hook + marker, 1)
 assert marker in kotlin and kotlin.count("        hookPikoTypefaceRepository()") == 1, "repository hook insertion failed"
 assert kotlin.count("        hookPikoReactNativeFont()") == 1, "React Native hook insertion failed"
 assert "private fun BytecodePatchContext.hookPikoReactNativeFont()" in kotlin, "React Native hook definition missing"
+
+# Compose resolves fonts outside Instagram's classic typeface repository.
+compose_hook = '''
+/** Replace Compose's resolved Typeface before it is wrapped in its result object. */
+private fun BytecodePatchContext.hookPikoComposeTypeface() {
+    val candidates = classesLoadingString("null cannot be cast to non-null type androidx.compose.ui.text.platform.AndroidTypeface")
+    for (candidate in candidates) {
+        for (method in candidate.methods) {
+            if (method.implementation == null) continue
+            val sites = method.code().withIndex().mapNotNull { (at, instruction) ->
+                val ref = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+                    ?: return@mapNotNull null
+                if (instruction.opcode != Opcode.INVOKE_DIRECT || ref.name != "<init>" ||
+                    ref.parameterTypes.firstOrNull()?.toString() != TYPEFACE) return@mapNotNull null
+                val call = instruction as? FiveRegisterInstruction ?: return@mapNotNull null
+                if (call.registerCount < 2) return@mapNotNull null
+                at to call.registerD
+            }
+            val target = mutable(method)
+            for ((at, register) in sites.sortedByDescending { it.first }) {
+                target.addInstructionsAtControlFlowLabel(at, """
+                    invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
+                    move-result-object v$register
+                """.trimIndent())
+            }
+        }
+    }
+}
+
+'''
+kotlin = kotlin.replace(marker, compose_hook + marker, 1)
+assert kotlin.count("        hookPikoComposeTypeface()") == 1
+assert "private fun BytecodePatchContext.hookPikoComposeTypeface()" in kotlin
 kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 font_patch.write_text(kotlin)
