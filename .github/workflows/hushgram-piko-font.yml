@@ -50,7 +50,7 @@ jobs:
           names = piko[begin:stop].replace("private static final", "private static final", 1)
           anchor = "public final class Fonts {"
           assert source.count(anchor) == 1
-          source = source.replace(anchor, anchor + "\\n    // Interface font families from Piko; used by the font adapter.\\n    " + names + "\\n", 1)
+          source = source.replace(anchor, anchor + chr(10) + "    // Interface font families from Piko; used by the font adapter." + chr(10) + "    " + names + chr(10), 1)
           # This helper is isolated and deliberately leaves content fonts untouched.
           helper = """
               /** Piko's interface-versus-content font distinction. */
@@ -63,7 +63,7 @@ jobs:
                   return false;
               }
           """
-          source = source.replace(names + "\\n", names + "\\n" + helper, 1)
+          source = source.replace(names + chr(10), names + chr(10) + helper, 1)
           hush.write_text(source)
           print("Piko interface font classification isolated; HushGram settings and storage unchanged")
           PY
