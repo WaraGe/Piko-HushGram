@@ -88,8 +88,8 @@ kotlin = kotlin.replace(marker, rn_hook + marker, 1)
 assert marker in kotlin and kotlin.count("        hookPikoTypefaceRepository()") == 1, "repository hook insertion failed"
 assert kotlin.count("        hookPikoReactNativeFont()") == 1, "React Native hook insertion failed"
 assert "private fun BytecodePatchContext.hookPikoReactNativeFont()" in kotlin, "React Native hook definition missing"
-assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 kotlin = kotlin.replace(marker, hook + marker, 1)
+assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 font_patch.write_text(kotlin)
 hush.write_text(source)
 print("Piko interface font classification isolated; HushGram settings and storage unchanged")
