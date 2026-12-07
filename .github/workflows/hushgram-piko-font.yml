@@ -69,7 +69,7 @@ jobs:
           # Preserve HushGram's picker and font-style preservation.
           font_patch = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt")
           kotlin = font_patch.read_text()
-          kotlin = kotlin.replace("        swapFonts()\\n", "        swapFonts()\\n        hookPikoTypefaceRepository()\\n", 1)
+          kotlin = kotlin.replace("        swapFonts()" + chr(10), "        swapFonts()" + chr(10) + "        hookPikoTypefaceRepository()" + chr(10), 1)
           marker = "private fun refuse(why: String): Nothing"
           hook = """
           /** Piko's TypefaceRepository resolver path, adapted to HushGram's font runtime. */
@@ -93,7 +93,7 @@ jobs:
           }
           
           """
-          assert marker in kotlin and "hookPikoTypefaceRepository()" in kotlin
+          assert marker in kotlin and "        hookPikoTypefaceRepository()" in kotlin, "font hook insertion failed"
           kotlin = kotlin.replace(marker, hook + marker, 1)
           font_patch.write_text(kotlin)
           hush.write_text(source)
