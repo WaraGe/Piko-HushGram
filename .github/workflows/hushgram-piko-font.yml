@@ -72,27 +72,27 @@ jobs:
           kotlin = kotlin.replace("        swapFonts()\\n", "        swapFonts()\\n        hookPikoTypefaceRepository()\\n", 1)
           marker = "private fun refuse(why: String): Nothing"
           hook = """
-/** Piko's TypefaceRepository resolver path, adapted to HushGram's font runtime. */
-private fun BytecodePatchContext.hookPikoTypefaceRepository() {
-    val repositories = classesLoadingString("TypefaceRepository:load_typeface")
-    for (repository in repositories) {
-        for (method in repository.methods) {
-            if (method.returnType != TYPEFACE || method.implementation == null) continue
-            val returns = method.code().withIndex()
-                .filter { (_, instruction) -> instruction.opcode == Opcode.RETURN_OBJECT }
-                .map { (at, instruction) -> at to (instruction as OneRegisterInstruction).registerA }
-            val target = mutable(method)
-            for ((at, register) in returns.sortedByDescending { it.first }) {
-                target.addInstructionsAtControlFlowLabel(at, \"\"\"
-                    invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
-                    move-result-object v$register
-                \"\"\".trimIndent())
-            }
-        }
-    }
-}
-
-"""
+          /** Piko's TypefaceRepository resolver path, adapted to HushGram's font runtime. */
+          private fun BytecodePatchContext.hookPikoTypefaceRepository() {
+              val repositories = classesLoadingString("TypefaceRepository:load_typeface")
+              for (repository in repositories) {
+                  for (method in repository.methods) {
+                      if (method.returnType != TYPEFACE || method.implementation == null) continue
+                      val returns = method.code().withIndex()
+                          .filter { (_, instruction) -> instruction.opcode == Opcode.RETURN_OBJECT }
+                          .map { (at, instruction) -> at to (instruction as OneRegisterInstruction).registerA }
+                      val target = mutable(method)
+                      for ((at, register) in returns.sortedByDescending { it.first }) {
+                          target.addInstructionsAtControlFlowLabel(at, \"\"\"
+                              invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
+                              move-result-object v$register
+                          \"\"\".trimIndent())
+                      }
+                  }
+              }
+          }
+          
+          """
           assert marker in kotlin and "hookPikoTypefaceRepository()" in kotlin
           kotlin = kotlin.replace(marker, hook + marker, 1)
           font_patch.write_text(kotlin)
