@@ -1,4 +1,4 @@
-name: HushGram v0.0.24 font port diagnostics (experimental)
+name: HushGram v0.0.24 Piko font port (experimental)
 on:
   workflow_dispatch:
   push:
@@ -64,6 +64,38 @@ jobs:
               }
           """
           source = source.replace(names + chr(10), names + chr(10) + helper, 1)
+          # Port Piko's TypefaceRepository resolver hook into HushGram's existing
+          # font runtime. The repository feeds classic Instagram text (feed/comments).
+          # Preserve HushGram's picker and font-style preservation.
+          font_patch = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt")
+          kotlin = font_patch.read_text()
+          kotlin = kotlin.replace("        swapFonts()\\n", "        swapFonts()\\n        hookPikoTypefaceRepository()\\n", 1)
+          marker = "private fun refuse(why: String): Nothing"
+          hook = """
+/** Piko's TypefaceRepository resolver path, adapted to HushGram's font runtime. */
+private fun BytecodePatchContext.hookPikoTypefaceRepository() {
+    val repositories = classesLoadingString("TypefaceRepository:load_typeface")
+    for (repository in repositories) {
+        for (method in repository.methods) {
+            if (method.returnType != TYPEFACE || method.implementation == null) continue
+            val returns = method.code().withIndex()
+                .filter { (_, instruction) -> instruction.opcode == Opcode.RETURN_OBJECT }
+                .map { (at, instruction) -> at to (instruction as OneRegisterInstruction).registerA }
+            val target = mutable(method)
+            for ((at, register) in returns.sortedByDescending { it.first }) {
+                target.addInstructionsAtControlFlowLabel(at, \"\"\"
+                    invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
+                    move-result-object v$register
+                \"\"\".trimIndent())
+            }
+        }
+    }
+}
+
+"""
+          assert marker in kotlin and "hookPikoTypefaceRepository()" in kotlin
+          kotlin = kotlin.replace(marker, hook + marker, 1)
+          font_patch.write_text(kotlin)
           hush.write_text(source)
           print("Piko interface font classification isolated; HushGram settings and storage unchanged")
           PY
