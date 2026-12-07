@@ -13,6 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          path: .
+      - uses: actions/checkout@v4
+        with:
           repository: SysAdminDoc/HushGram
           ref: v0.0.24
           path: hushgram
@@ -33,100 +36,7 @@ jobs:
           # Keep HushGram's working settings, font picker and storage infrastructure.
           # Only Piko's font substitution logic is the target of the future adapter.
           # Avoid copying Piko's Settings, SharedPref and other incompatible classes.
-          python3 - <<'PY'
-          from pathlib import Path
-          import json
-          piko = Path("piko/extensions/instagram/src/main/java/app/morphe/extension/instagram/patches/customise/font/CustomFont.java").read_text()
-          hush = Path("hushgram/extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/Fonts.java")
-          source = hush.read_text()
-          assert "public final class Fonts" in source
-          assert "static Typeface styled(" in source
-          assert "private static final String[] INTERFACE_FONT_NAMES" in piko
-          # Piko distinguishes interface font descriptors from creative/content fonts.
-          # Bring that isolated classification into HushGram's own font runtime, rather
-          # than introducing Piko's incompatible preferences and patch registration.
-          begin = piko.index("private static final String[] INTERFACE_FONT_NAMES")
-          stop = piko.index("};", begin) + 2
-          names = piko[begin:stop].replace("private static final", "private static final", 1)
-          anchor = "public final class Fonts {"
-          assert source.count(anchor) == 1
-          source = source.replace(anchor, anchor + chr(10) + "    // Interface font families from Piko; used by the font adapter." + chr(10) + "    " + names + chr(10), 1)
-          # This helper is isolated and deliberately leaves content fonts untouched.
-          helper = """
-              /** Piko's interface-versus-content font distinction. */
-              private static boolean pikoInterfaceFontName(String name) {
-                  if (name == null) return false;
-                  String normalized = name.toUpperCase(java.util.Locale.ROOT);
-                  for (String prefix : INTERFACE_FONT_NAMES) {
-                      if (normalized.contains(prefix)) return true;
-                  }
-                  return false;
-              }
-          """
-          source = source.replace(names + chr(10), names + chr(10) + helper, 1)
-          # Port Piko's TypefaceRepository resolver hook into HushGram's existing
-          # font runtime. The repository feeds classic Instagram text (feed/comments).
-          # Preserve HushGram's picker and font-style preservation.
-          font_patch = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt")
-          kotlin = font_patch.read_text()
-          kotlin = kotlin.replace("        swapFonts()" + chr(10), "        swapFonts()" + chr(10) + "        hookPikoTypefaceRepository()" + chr(10) + "        hookPikoReactNativeFont()" + chr(10), 1)
-          marker = "private fun refuse(why: String): Nothing"
-          hook = """
-          /** Piko's TypefaceRepository resolver path, adapted to HushGram's font runtime. */
-          private fun BytecodePatchContext.hookPikoTypefaceRepository() {
-              val repositories = classesLoadingString("TypefaceRepository:load_typeface")
-              for (repository in repositories) {
-                  for (method in repository.methods) {
-                      if (method.returnType != TYPEFACE || method.implementation == null) continue
-                      val returns = method.code().withIndex()
-                          .filter { (_, instruction) -> instruction.opcode == Opcode.RETURN_OBJECT }
-                          .map { (at, instruction) -> at to (instruction as OneRegisterInstruction).registerA }
-                      val target = mutable(method)
-                      for ((at, register) in returns.sortedByDescending { it.first }) {
-                          target.addInstructionsAtControlFlowLabel(at, \"\"\"
-                              invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
-                              move-result-object v$register
-                          \"\"\".trimIndent())
-                      }
-                  }
-              }
-          }
-          
-          """
-          # React Native resolves the Optimistic variable font outside the classic repository.
-          rn_hook = '''
-          /** Piko's React Native Optimistic font registration path. */
-          private fun BytecodePatchContext.hookPikoReactNativeFont() {
-              val candidates = classesLoadingString("Optimistic VF App Lite ")
-              for (candidate in candidates) {
-                  for (method in candidate.methods) {
-                      if (method.implementation == null) continue
-                      val instructions = method.code()
-                      val sites = instructions.withIndex().filter { (at, instruction) ->
-                          instruction.opcode == Opcode.MOVE_RESULT_OBJECT && at > 0 &&
-                              (instructions[at - 1] as? ReferenceInstruction)?.reference.let { ref ->
-                                  (ref as? MethodReference)?.returnType == TYPEFACE
-                              }
-                      }.map { (at, instruction) -> at to (instruction as OneRegisterInstruction).registerA }
-                      val target = mutable(method)
-                      for ((at, register) in sites.sortedByDescending { it.first }) {
-                          target.addInstructionsAtControlFlowLabel(at + 1, """
-                              invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
-                              move-result-object v$register
-                          """.trimIndent())
-                      }
-                  }
-              }
-          }
-
-          '''
-          kotlin = kotlin.replace(marker, rn_hook + marker, 1)
-          assert marker in kotlin and "        hookPikoTypefaceRepository()" in kotlin, "font hook insertion failed"
-          kotlin = kotlin.replace(marker, hook + marker, 1)
-          font_patch.write_text(kotlin)
-          hush.write_text(source)
-          print("Piko interface font classification isolated; HushGram settings and storage unchanged")
-          PY
+          python3 scripts/prepare_font_adapter.py
       - name: Compile focused HushGram font adapter
         working-directory: hushgram
         env:
