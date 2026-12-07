@@ -90,6 +90,29 @@ jobs:
               }
           }
           GRADLE
+          # Java 8-compatible read: AnimalSniffer rejects InputStream.readNBytes(int).
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("piko/patches/src/main/kotlin/app/morphe/util/BundleVerifier.kt")
+          source = p.read_text()
+          old = "val header = stream.readNBytes(100)"
+          assert source.count(old) == 1, "Expected exactly one readNBytes call"
+          source = source.replace(old, """val header = ByteArray(100)
+                    var filled = 0
+                    while (filled < header.size) {
+                        val n = stream.read(header, filled, header.size - filled)
+                        if (n < 0) break
+                        if (n == 0) {
+                            val single = stream.read()
+                            if (single < 0) break
+                            header[filled++] = single.toByte()
+                        } else {
+                            filled += n
+                        }
+                    }""")
+          source = source.replace("require(header.size == 100", "require(filled == 100")
+          p.write_text(source)
+          PY
           echo "HushGram Kotlin files copied:"
           find piko/patches/src/main/kotlin/app/morphe/patches/instagram -name '*.kt' | wc -l
           echo "HushGram extension files copied:"
