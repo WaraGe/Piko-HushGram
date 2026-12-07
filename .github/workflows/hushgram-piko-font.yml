@@ -94,7 +94,7 @@ jobs:
           
           """
           # React Native resolves the Optimistic variable font outside the classic repository.
-          rn_hook = """
+          rn_hook = '''
           /** Piko's React Native Optimistic font registration path. */
           private fun BytecodePatchContext.hookPikoReactNativeFont() {
               val candidates = classesLoadingString("Optimistic VF App Lite ")
@@ -119,7 +119,7 @@ jobs:
               }
           }
 
-          """
+          '''
           kotlin = kotlin.replace(marker, rn_hook + marker, 1)
           assert marker in kotlin and "        hookPikoTypefaceRepository()" in kotlin, "font hook insertion failed"
           kotlin = kotlin.replace(marker, hook + marker, 1)
