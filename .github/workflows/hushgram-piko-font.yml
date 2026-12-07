@@ -1,0 +1,65 @@
+name: HushGram base with Piko font (experimental)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/hushgram-piko-font.yml"]
+permissions:
+  contents: read
+  packages: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: SysAdminDoc/HushGram
+          ref: v0.0.23
+          path: hushgram
+      - uses: actions/checkout@v4
+        with:
+          repository: crimera/piko
+          ref: v3.12.0-dev.9
+          path: piko
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Isolate Piko font patch on HushGram base
+        shell: bash
+        run: |
+          set -euxo pipefail
+          # Disable HushGram's original font hook without touching other HushGram patches.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt")
+          s = p.read_text()
+          assert 'val fontPatch = bytecodePatch(' in s
+          s = s.replace('val fontPatch = bytecodePatch(', 'val fontPatch = bytecodePatch(')
+          s = s.replace('    default = true,\n) {\n    category("Interface")', '    default = false,\n) {\n    category("Interface")', 1)
+          p.write_text(s)
+          PY
+          mkdir -p hushgram/patches/src/main/kotlin/app/crimera/patches/instagram/misc/customise
+          cp -a piko/patches/src/main/kotlin/app/crimera/patches/instagram/misc/customise/font hushgram/patches/src/main/kotlin/app/crimera/patches/instagram/misc/customise/
+          mkdir -p hushgram/extensions/instagram/src/main/java/app/morphe/extension/instagram/patches/customise
+          cp -a piko/extensions/instagram/src/main/java/app/morphe/extension/instagram/patches/customise/font hushgram/extensions/instagram/src/main/java/app/morphe/extension/instagram/patches/customise/
+          echo "Copied Piko font Kotlin and Java sources; compiling against HushGram to identify API adapters."
+      - name: Compile HushGram with Piko font sources
+        working-directory: hushgram
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ./gradlew --no-daemon --dependency-verification lenient :patches:compileKotlin :extensions:instagram:compileReleaseJavaWithJavac
+      - name: Build MPP
+        working-directory: hushgram
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ./gradlew --no-daemon --dependency-verification lenient buildAndroid
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hushgram-piko-font-experimental
+          path: |
+            hushgram/patches/build/libs/*.mpp
+            hushgram/patches/build/reports/
+          if-no-files-found: warn
