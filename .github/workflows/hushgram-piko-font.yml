@@ -72,6 +72,22 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash ./gradlew --no-daemon --dependency-verification lenient :patches:compileKotlin :extensions:instagram:compileReleaseJavaWithJavac
+      - name: Verify Piko font replacement is actually implemented
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          font = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt").read_text()
+          runtime = Path("hushgram/extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/Fonts.java").read_text()
+          # A classification table alone does not implement Piko's Compose/React Native
+          # substitution. Fail closed instead of publishing a misleading "success".
+          required_hooks = ("ComposePlatformTypefacesFingerprint", "ReactNativeFontRegistrationFingerprint", "PlatformSpanFingerprint")
+          missing = [name for name in required_hooks if name not in font]
+          if missing:
+              raise SystemExit("FONT PORT INCOMPLETE: Piko runtime hooks not ported: " + ", ".join(missing))
+          if "pikoInterfaceFontName" not in runtime:
+              raise SystemExit("FONT PORT INCOMPLETE: missing Piko font classification")
+          PY
       - name: Build MPP
         working-directory: hushgram
         env:
