@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/hushgram-piko-font.yml"]
+    paths: [".github/workflows/hushgram-piko-font.yml", "scripts/prepare_font_adapter.py"]
 permissions:
   contents: read
   packages: read
@@ -49,7 +49,7 @@ jobs:
           from pathlib import Path
           font = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt").read_text()
           for hook in ("hookPikoTypefaceRepository", "hookPikoReactNativeFont", "ComposePlatformTypefacesFingerprint", "PlatformSpanFingerprint"):
-              print(f"{hook}: {'ported' if hook in font else 'NOT PORTED'}")
+              print(f"{hook}: {'static hook present (runtime unverified)' if hook in font else 'not implemented'}")
           print("This artifact is experimental and does not claim Piko font feature parity.")
           PY
       - name: Build MPP
