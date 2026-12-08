@@ -31,7 +31,9 @@ assert "normalized.startsWith(prefix)" in helper and "normalized.contains(prefix
 source = source.replace(names + chr(10), names + chr(10) + helper, 1)
 
 source = source.replace(helper, helper + """
-    private static final java.util.Map<Class<?>, Boolean> PIKO_DESCRIPTOR_KINDS =
+    // Descriptor identity matters: the same Java class can represent both
+    // interface and user-created story/reel font families.
+    private static final java.util.Map<String, Boolean> PIKO_DESCRIPTOR_KINDS =
             new java.util.concurrent.ConcurrentHashMap<>();
     // Piko-style isolation: content receives a distinct Typeface object so the
     // interface's shared font can still be replaced without altering story text.
@@ -58,11 +60,9 @@ source = source.replace(helper, helper + """
     public static Typeface pikoDescriptorTypeface(Object descriptor, Typeface original) {
         if (descriptor == null || original == null) return original;
         try {
-            Boolean interfaceFont = PIKO_DESCRIPTOR_KINDS.get(descriptor.getClass());
-            if (interfaceFont == null) {
-                interfaceFont = pikoInterfaceFontName(String.valueOf(descriptor));
-                PIKO_DESCRIPTOR_KINDS.put(descriptor.getClass(), interfaceFont);
-            }
+            String descriptorName = String.valueOf(descriptor);
+            Boolean interfaceFont = PIKO_DESCRIPTOR_KINDS.computeIfAbsent(
+                    descriptorName, Fonts::pikoInterfaceFontName);
             return interfaceFont ? pikoApplyResolvedTypeface(original) : pikoKeepContentTypeface(original);
         } catch (Throwable ignored) { return original; }
     }
@@ -184,7 +184,7 @@ assert 'invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED' in rn_
 kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin
-assert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source
+assert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source\nassert "Map<String, Boolean> PIKO_DESCRIPTOR_KINDS" in source\nassert "PIKO_DESCRIPTOR_KINDS.get(descriptor.getClass())" not in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 font_patch.write_text(kotlin)
