@@ -184,7 +184,9 @@ assert 'invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED' in rn_
 kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin
-assert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source\nassert "Map<String, Boolean> PIKO_DESCRIPTOR_KINDS" in source\nassert "PIKO_DESCRIPTOR_KINDS.get(descriptor.getClass())" not in source
+assert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source
+assert "Map<String, Boolean> PIKO_DESCRIPTOR_KINDS" in source
+assert "PIKO_DESCRIPTOR_KINDS.get(descriptor.getClass())" not in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 font_patch.write_text(kotlin)
