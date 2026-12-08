@@ -29,11 +29,29 @@ helper = """
 """
 assert "normalized.startsWith(prefix)" in helper and "normalized.contains(prefix)" not in helper
 source = source.replace(names + chr(10), names + chr(10) + helper, 1)
+
+source = source.replace(helper, helper + """
+    private static final java.util.Map<Class<?>, Boolean> PIKO_DESCRIPTOR_KINDS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    public static Typeface pikoDescriptorTypeface(Object descriptor, Typeface original) {
+        if (descriptor == null || original == null) return original;
+        try {
+            Boolean interfaceFont = PIKO_DESCRIPTOR_KINDS.get(descriptor.getClass());
+            if (interfaceFont == null) {
+                interfaceFont = pikoInterfaceFontName(String.valueOf(descriptor));
+                PIKO_DESCRIPTOR_KINDS.put(descriptor.getClass(), interfaceFont);
+            }
+            return interfaceFont ? prismTypeface(original) : original;
+        } catch (Throwable ignored) { return original; }
+    }
+""", 1)
+
 # Port Piko's TypefaceRepository resolver hook into HushGram's existing
 # font runtime. The repository feeds classic Instagram text (feed/comments).
 # Preserve HushGram's picker and font-style preservation.
 font_patch = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt")
 kotlin = font_patch.read_text()
+kotlin = kotlin.replace("internal const val PRISM_TYPEFACE =", 'internal const val PIKO_DESCRIPTOR = "$FONTS->pikoDescriptorTypeface(Ljava/lang/Object;Landroid/graphics/Typeface;)Landroid/graphics/Typeface;"' + chr(10) + "internal const val PRISM_TYPEFACE =", 1)
 kotlin = kotlin.replace("        swapFonts()" + chr(10), "        swapFonts()" + chr(10) + "        hookPikoTypefaceRepository()" + chr(10) + "        hookPikoReactNativeFont()" + chr(10) + "        hookPikoComposeTypeface()" + chr(10), 1)
 marker = "private fun refuse(why: String): Nothing"
 hook = """
@@ -109,10 +127,19 @@ private fun BytecodePatchContext.hookPikoComposeTypeface() {
             }
             val target = mutable(method)
             for ((at, register) in sites.sortedByDescending { it.first }) {
-                target.addInstructionsAtControlFlowLabel(at, """
-                    invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
-                    move-result-object v$register
-                """.trimIndent())
+                val descriptor = if (method.parameterTypes.isNotEmpty() &&
+                    method.parameterTypes[0].startsWith("L")) method.parameterRegisterNumber(0) else -1
+                if (descriptor in 0..15 && register in 0..15) {
+                    target.addInstructionsAtControlFlowLabel(at, """
+                        invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR
+                        move-result-object v$register
+                    """.trimIndent())
+                } else {
+                    target.addInstructionsAtControlFlowLabel(at, """
+                        invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
+                        move-result-object v$register
+                    """.trimIndent())
+                }
             }
         }
     }
