@@ -33,6 +33,28 @@ source = source.replace(names + chr(10), names + chr(10) + helper, 1)
 source = source.replace(helper, helper + """
     private static final java.util.Map<Class<?>, Boolean> PIKO_DESCRIPTOR_KINDS =
             new java.util.concurrent.ConcurrentHashMap<>();
+    // Piko-style isolation: content receives a distinct Typeface object so the
+    // interface's shared font can still be replaced without altering story text.
+    private static final java.util.Set<Typeface> PIKO_CONTENT_FONTS =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Map<Typeface, Typeface> PIKO_CONTENT_COPIES =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static Typeface pikoKeepContentTypeface(Typeface original) {
+        if (original == null) return null;
+        if (PIKO_CONTENT_FONTS.contains(original)) return original;
+        Typeface copy = PIKO_CONTENT_COPIES.get(original);
+        if (copy == null) {
+            Typeface created = Typeface.create(original, original.getWeight(), original.isItalic());
+            Typeface prior = PIKO_CONTENT_COPIES.putIfAbsent(original, created);
+            copy = prior == null ? created : prior;
+        }
+        PIKO_CONTENT_FONTS.add(copy);
+        return copy;
+    }
+    public static Typeface pikoApplyResolvedTypeface(Typeface original) {
+        if (original == null || PIKO_CONTENT_FONTS.contains(original)) return original;
+        return prismTypeface(original);
+    }
     public static Typeface pikoDescriptorTypeface(Object descriptor, Typeface original) {
         if (descriptor == null || original == null) return original;
         try {
@@ -41,7 +63,7 @@ source = source.replace(helper, helper + """
                 interfaceFont = pikoInterfaceFontName(String.valueOf(descriptor));
                 PIKO_DESCRIPTOR_KINDS.put(descriptor.getClass(), interfaceFont);
             }
-            return interfaceFont ? prismTypeface(original) : original;
+            return interfaceFont ? pikoApplyResolvedTypeface(original) : pikoKeepContentTypeface(original);
         } catch (Throwable ignored) { return original; }
     }
 """, 1)
@@ -84,7 +106,7 @@ private fun BytecodePatchContext.hookPikoTypefaceRepository() {
 }
 
 """
-# React Native resolves the Optimistic variable font outside the classic repository.
+# Route React Native and Compose through the same content-safe resolver.\nkotlin = kotlin.replace('internal const val PRISM_TYPEFACE =', 'internal const val PIKO_RESOLVED = "$FONTS->pikoApplyResolvedTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;"' + chr(10) + 'internal const val PRISM_TYPEFACE =', 1)\n# React Native resolves the Optimistic variable font outside the classic repository.
 rn_hook = '''
 /** Piko's React Native Optimistic font registration path. */
 private fun BytecodePatchContext.hookPikoReactNativeFont() {
@@ -158,9 +180,9 @@ kotlin = kotlin.replace(marker, compose_hook + marker, 1)
 assert kotlin.count("        hookPikoComposeTypeface()") == 1
 assert kotlin.count("private fun BytecodePatchContext.hookPikoComposeTypeface()") == 1
 assert "private fun BytecodePatchContext.hookPikoComposeTypeface()" in kotlin
-kotlin = kotlin.replace(marker, hook + marker, 1)
+# These Piko resolver hooks must not blindly replace a Typeface already marked\n# as content by the descriptor-aware repository path.\nkotlin = kotlin.replace('$PRISM_TYPEFACE', '$PIKO_RESOLVED')\nkotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
-assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin, "descriptor hook not connected"
+assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin\nassert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source\nassert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 font_patch.write_text(kotlin)
 hush.write_text(source)
