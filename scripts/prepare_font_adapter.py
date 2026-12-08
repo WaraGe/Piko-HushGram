@@ -159,19 +159,12 @@ private fun BytecodePatchContext.hookPikoComposeTypeface() {
             }
             val target = mutable(method)
             for ((at, register) in sites.sortedByDescending { it.first }) {
-                val descriptor = if (method.parameterTypes.isNotEmpty() &&
-                    method.parameterTypes[0].startsWith("L")) method.parameterRegisterNumber(0) else -1
-                if (descriptor in 0..15 && register in 0..15) {
-                    target.addInstructionsAtControlFlowLabel(at, """
-                        invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR
-                        move-result-object v$register
-                    """.trimIndent())
-                } else {
-                    target.addInstructionsAtControlFlowLabel(at, """
-                        invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
-                        move-result-object v$register
-                    """.trimIndent())
-                }
+                // Compose does not guarantee that its first argument is a font descriptor.
+                // Reuse the content-Typeface registry instead of misclassifying it.
+                target.addInstructionsAtControlFlowLabel(at, """
+                    invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED
+                    move-result-object v$register
+                """.trimIndent())
             }
         }
     }
@@ -197,3 +190,5 @@ font_patch.write_text(kotlin)
 hush.write_text(source)
 print("Piko interface font classification isolated; HushGram settings and storage unchanged")
 print("Static checks passed: repository, React Native and Compose hooks injected once; runtime patch coverage not verified")
+
+assert "Compose does not guarantee" in kotlin
