@@ -57,6 +57,29 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash ./gradlew --no-daemon --dependency-verification lenient buildAndroid
+      - name: Verify generated MPP artifact integrity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import zipfile
+          files = list(Path("hushgram/patches/build/libs").glob("*.mpp"))
+          if not files:
+              raise SystemExit("FAIL: no .mpp file was produced")
+          for path in files:
+              if path.stat().st_size < 1024:
+                  raise SystemExit(f"FAIL: suspiciously small MPP: {path}")
+              if not zipfile.is_zipfile(path):
+                  raise SystemExit(f"FAIL: invalid MPP archive: {path}")
+              with zipfile.ZipFile(path) as archive:
+                  bad = archive.testzip()
+                  if bad is not None:
+                      raise SystemExit(f"FAIL: corrupt MPP entry: {bad}")
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              print(f"MPP_ARCHIVE_OK path={path} bytes={path.stat().st_size} sha256={digest}")
+          print("Archive integrity verified; Instagram runtime behavior NOT verified.")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
