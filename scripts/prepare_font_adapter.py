@@ -180,7 +180,7 @@ kotlin = kotlin.replace(marker, compose_hook + marker, 1)
 assert kotlin.count("        hookPikoComposeTypeface()") == 1
 assert kotlin.count("private fun BytecodePatchContext.hookPikoComposeTypeface()") == 1
 assert "private fun BytecodePatchContext.hookPikoComposeTypeface()" in kotlin
-# These Piko resolver hooks must not blindly replace a Typeface already marked\n# as content by the descriptor-aware repository path.\nkotlin = kotlin.replace('$PRISM_TYPEFACE', '$PIKO_RESOLVED')\nkotlin = kotlin.replace(marker, hook + marker, 1)
+# These Piko resolver hooks must not blindly replace a Typeface already marked\n# as content by the descriptor-aware repository path.\nkotlin = kotlin.replace('invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE', 'invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED')\n# Leave HushGram's original Prism hooks unchanged; only the new RN/Compose\n# resolver call sites use the content-aware adapter.\nkotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin\nassert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source\nassert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
