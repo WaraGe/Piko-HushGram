@@ -22,11 +22,12 @@ helper = """
         if (name == null) return false;
         String normalized = name.toUpperCase(java.util.Locale.ROOT);
         for (String prefix : INTERFACE_FONT_NAMES) {
-            if (normalized.contains(prefix)) return true;
+            if (normalized.startsWith(prefix)) return true;
         }
         return false;
     }
 """
+assert "normalized.startsWith(prefix)" in helper and "normalized.contains(prefix)" not in helper
 source = source.replace(names + chr(10), names + chr(10) + helper, 1)
 # Port Piko's TypefaceRepository resolver hook into HushGram's existing
 # font runtime. The repository feeds classic Instagram text (feed/comments).
