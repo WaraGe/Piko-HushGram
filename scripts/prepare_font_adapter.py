@@ -184,11 +184,14 @@ assert kotlin.count("private fun BytecodePatchContext.hookPikoComposeTypeface()"
 assert "private fun BytecodePatchContext.hookPikoComposeTypeface()" in kotlin
 # These Piko resolver hooks must not blindly replace a Typeface already marked
 # as content by the descriptor-aware repository path.
-kotlin = kotlin.replace('invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE', 'invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED')\n# Leave HushGram's original Prism hooks unchanged; only the new RN/Compose
+kotlin = kotlin.replace('invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE', 'invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED')
+# Leave HushGram's original Prism hooks unchanged; only the new RN/Compose
 # resolver call sites use the content-aware adapter.
 kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
-assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin\nassert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source\nassert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
+assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin
+assert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source
+assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 font_patch.write_text(kotlin)
 hush.write_text(source)
