@@ -64,10 +64,18 @@ private fun BytecodePatchContext.hookPikoTypefaceRepository() {
             val returns = method.code().withIndex()
                 .filter { (_, instruction) -> instruction.opcode == Opcode.RETURN_OBJECT }
                 .map { (at, instruction) -> at to (instruction as OneRegisterInstruction).registerA }
+            // Piko requires the requested descriptor, not merely the returned Typeface.
+            // Without a descriptor we must leave this resolver untouched rather than
+            // replacing user-created story/reel fonts.
+            val descriptor = if (method.parameterTypes.isNotEmpty() &&
+                method.parameterTypes[0].startsWith("L"))
+                method.parameterRegisterNumber(0) else -1
+            if (descriptor !in 0..15) continue
             val target = mutable(method)
             for ((at, register) in returns.sortedByDescending { it.first }) {
+                if (register !in 0..15) continue
                 target.addInstructionsAtControlFlowLabel(at, \"\"\"
-                    invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
+                    invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR
                     move-result-object v$register
                 \"\"\".trimIndent())
             }
@@ -152,6 +160,8 @@ assert kotlin.count("private fun BytecodePatchContext.hookPikoComposeTypeface()"
 assert "private fun BytecodePatchContext.hookPikoComposeTypeface()" in kotlin
 kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
+assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin, "descriptor hook not connected"
+assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 font_patch.write_text(kotlin)
 hush.write_text(source)
 print("Piko interface font classification isolated; HushGram settings and storage unchanged")
