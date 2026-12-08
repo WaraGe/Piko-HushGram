@@ -120,10 +120,11 @@ private fun BytecodePatchContext.hookPikoComposeTypeface() {
 '''
 kotlin = kotlin.replace(marker, compose_hook + marker, 1)
 assert kotlin.count("        hookPikoComposeTypeface()") == 1
+assert kotlin.count("private fun BytecodePatchContext.hookPikoComposeTypeface()") == 1
 assert "private fun BytecodePatchContext.hookPikoComposeTypeface()" in kotlin
 kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 font_patch.write_text(kotlin)
 hush.write_text(source)
 print("Piko interface font classification isolated; HushGram settings and storage unchanged")
-print("Static checks passed: repository and React Native hooks injected once; runtime patch coverage not verified")
+print("Static checks passed: repository, React Native and Compose hooks injected once; runtime patch coverage not verified")
