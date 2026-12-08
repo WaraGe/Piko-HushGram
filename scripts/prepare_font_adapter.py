@@ -126,7 +126,7 @@ private fun BytecodePatchContext.hookPikoReactNativeFont() {
             val target = mutable(method)
             for ((at, register) in sites.sortedByDescending { it.first }) {
                 target.addInstructionsAtControlFlowLabel(at + 1, """
-                    invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE
+                    invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED
                     move-result-object v$register
                 """.trimIndent())
             }
@@ -175,11 +175,12 @@ kotlin = kotlin.replace(marker, compose_hook + marker, 1)
 assert kotlin.count("        hookPikoComposeTypeface()") == 1
 assert kotlin.count("private fun BytecodePatchContext.hookPikoComposeTypeface()") == 1
 assert "private fun BytecodePatchContext.hookPikoComposeTypeface()" in kotlin
-# These Piko resolver hooks must not blindly replace a Typeface already marked
-# as content by the descriptor-aware repository path.
-kotlin = kotlin.replace('invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE', 'invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED')
-# Leave HushGram's original Prism hooks unchanged; only the new RN/Compose
-# resolver call sites use the content-aware adapter.
+# The new RN/Compose hooks use the content-aware adapter directly.
+# Never globally replace PRISM_TYPEFACE: HushGram's pre-existing Prism
+# call sites must retain their original behavior.
+assert 'invoke-static/range { v$register .. v$register }, $PRISM_TYPEFACE' not in rn_hook
+assert 'invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED' in rn_hook
+# Leave HushGram's original Prism hooks unchanged.
 kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin
