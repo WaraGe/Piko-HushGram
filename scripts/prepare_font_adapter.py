@@ -53,12 +53,16 @@ source = source.replace(helper, helper + """
         PIKO_CONTENT_FONTS.add(copy);
         return copy;
     }
+    private static boolean pikoFontActive() {
+        // Preserve content fonts when HushGram has no active font override.
+        return Utils.settingsReady() && chosen() != null;
+    }
     public static Typeface pikoApplyResolvedTypeface(Typeface original) {
-        if (original == null || PIKO_CONTENT_FONTS.contains(original)) return original;
+        if (original == null || !pikoFontActive() || PIKO_CONTENT_FONTS.contains(original)) return original;
         return prismTypeface(original);
     }
     public static Typeface pikoDescriptorTypeface(Object descriptor, Typeface original) {
-        if (descriptor == null || original == null) return original;
+        if (descriptor == null || original == null || !pikoFontActive()) return original;
         try {
             String descriptorName = String.valueOf(descriptor);
             Boolean interfaceFont = PIKO_DESCRIPTOR_KINDS.computeIfAbsent(
@@ -186,6 +190,8 @@ assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin
 assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin
 assert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source
 assert "Map<String, Boolean> PIKO_DESCRIPTOR_KINDS" in source
+assert "Utils.settingsReady() && chosen() != null" in source
+assert "original == null || !pikoFontActive()" in source
 assert "PIKO_DESCRIPTOR_KINDS.get(descriptor.getClass())" not in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
