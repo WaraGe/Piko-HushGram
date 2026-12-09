@@ -37,28 +37,33 @@ source = source.replace(helper, helper + """
     // and can grow without bound as Instagram creates new descriptor objects.
     // Piko-style isolation: content receives a distinct Typeface object so the
     // interface's shared font can still be replaced without altering story text.
-    private static final java.util.Set<Typeface> PIKO_CONTENT_FONTS =
-            java.util.concurrent.ConcurrentHashMap.newKeySet();
-    private static final java.util.Map<Typeface, Typeface> PIKO_CONTENT_COPIES =
-            new java.util.concurrent.ConcurrentHashMap<>();
+    // Typeface objects can be produced for every feed/DM render. Use weak keys
+    // so the adapter does not retain every original Typeface indefinitely.
+    // All access is synchronized; WeakHashMap itself is not thread-safe.
+    private static final java.util.Map<Typeface, Boolean> PIKO_CONTENT_FONTS =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<Typeface, Boolean>());
+    private static final java.util.Map<Typeface, java.lang.ref.WeakReference<Typeface>> PIKO_CONTENT_COPIES =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<Typeface, java.lang.ref.WeakReference<Typeface>>());
     private static Typeface pikoKeepContentTypeface(Typeface original) {
         if (original == null) return null;
-        if (PIKO_CONTENT_FONTS.contains(original)) return original;
-        Typeface copy = PIKO_CONTENT_COPIES.get(original);
-        if (copy == null) {
-            Typeface created = Typeface.create(original, original.getWeight(), original.isItalic());
-            Typeface prior = PIKO_CONTENT_COPIES.putIfAbsent(original, created);
-            copy = prior == null ? created : prior;
+        synchronized (PIKO_CONTENT_COPIES) {
+            if (PIKO_CONTENT_FONTS.containsKey(original)) return original;
+            java.lang.ref.WeakReference<Typeface> existing = PIKO_CONTENT_COPIES.get(original);
+            Typeface copy = existing == null ? null : existing.get();
+            if (copy == null) {
+                copy = Typeface.create(original, original.getWeight(), original.isItalic());
+                PIKO_CONTENT_COPIES.put(original, new java.lang.ref.WeakReference<>(copy));
+            }
+            PIKO_CONTENT_FONTS.put(copy, Boolean.TRUE);
+            return copy;
         }
-        PIKO_CONTENT_FONTS.add(copy);
-        return copy;
     }
     private static boolean pikoFontActive() {
         // Preserve content fonts when HushGram has no active font override.
         return Utils.settingsReady() && chosen() != null;
     }
     public static Typeface pikoApplyResolvedTypeface(Typeface original) {
-        if (original == null || !pikoFontActive() || PIKO_CONTENT_FONTS.contains(original)) return original;
+        if (original == null || !pikoFontActive() || PIKO_CONTENT_FONTS.containsKey(original)) return original;
         return prismTypeface(original);
     }
     public static Typeface pikoDescriptorTypeface(Object descriptor, Typeface original) {
@@ -201,7 +206,7 @@ assert "PIKO_DESCRIPTOR_KINDS" not in source
 assert "descriptorName.indexOf('@') >= 0" in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
-assert "register == descriptor" in kotlin, "descriptor/result register alias guard missing"
+assert "register == descriptor" in kotlin, "descriptor/result register alias guard missing"\nassert "new java.util.WeakHashMap" in source and "java.lang.ref.WeakReference<Typeface>" in source
 font_patch.write_text(kotlin)
 hush.write_text(source)
 print("Piko interface font classification isolated; HushGram settings and storage unchanged")
