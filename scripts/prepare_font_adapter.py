@@ -206,7 +206,8 @@ assert "PIKO_DESCRIPTOR_KINDS" not in source
 assert "descriptorName.indexOf('@') >= 0" in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
-assert "register == descriptor" in kotlin, "descriptor/result register alias guard missing"\nassert "new java.util.WeakHashMap" in source and "java.lang.ref.WeakReference<Typeface>" in source
+assert "register == descriptor" in kotlin, "descriptor/result register alias guard missing"
+assert "new java.util.WeakHashMap" in source and "java.lang.ref.WeakReference<Typeface>" in source
 font_patch.write_text(kotlin)
 hush.write_text(source)
 print("Piko interface font classification isolated; HushGram settings and storage unchanged")
