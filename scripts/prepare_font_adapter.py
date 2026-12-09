@@ -33,8 +33,8 @@ source = source.replace(names + chr(10), names + chr(10) + helper, 1)
 source = source.replace(helper, helper + """
     // Descriptor identity matters: the same Java class can represent both
     // interface and user-created story/reel font families.
-    private static final java.util.Map<String, Boolean> PIKO_DESCRIPTOR_KINDS =
-            new java.util.concurrent.ConcurrentHashMap<>();
+    // Do not cache arbitrary descriptor.toString(): identity strings are unstable
+    // and can grow without bound as Instagram creates new descriptor objects.
     // Piko-style isolation: content receives a distinct Typeface object so the
     // interface's shared font can still be replaced without altering story text.
     private static final java.util.Set<Typeface> PIKO_CONTENT_FONTS =
@@ -65,8 +65,7 @@ source = source.replace(helper, helper + """
         if (descriptor == null || original == null || !pikoFontActive()) return original;
         try {
             String descriptorName = String.valueOf(descriptor);
-            Boolean interfaceFont = PIKO_DESCRIPTOR_KINDS.computeIfAbsent(
-                    descriptorName, Fonts::pikoInterfaceFontName);
+            boolean interfaceFont = pikoInterfaceFontName(descriptorName);
             // Unknown descriptors are not evidence of a creative/content font.
             // Avoid cloning shared Typefaces on an unrecognized toString() value.
             if (!interfaceFont && descriptorName.indexOf('@') >= 0) return original;
@@ -192,10 +191,10 @@ kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin
 assert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source
-assert "Map<String, Boolean> PIKO_DESCRIPTOR_KINDS" in source
+assert "boolean interfaceFont = pikoInterfaceFontName(descriptorName);" in source
 assert "Utils.settingsReady() && chosen() != null" in source
 assert "original == null || !pikoFontActive()" in source
-assert "PIKO_DESCRIPTOR_KINDS.get(descriptor.getClass())" not in source
+assert "PIKO_DESCRIPTOR_KINDS" not in source
 assert "descriptorName.indexOf('@') >= 0" in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
