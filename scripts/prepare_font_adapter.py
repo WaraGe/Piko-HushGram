@@ -101,7 +101,10 @@ private fun BytecodePatchContext.hookPikoTypefaceRepository() {
             if (descriptor !in 0..15) continue
             val target = mutable(method)
             for ((at, register) in returns.sortedByDescending { it.first }) {
-                if (register !in 0..15) continue
+                // The descriptor and return value must occupy different registers.
+                // An in-place resolver can overwrite its descriptor with the Typeface;
+                // passing that Typeface as the descriptor silently misclassifies fonts.
+                if (register !in 0..15 || register == descriptor) continue
                 target.addInstructionsAtControlFlowLabel(at, \"\"\"
                     invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR
                     move-result-object v$register
@@ -198,6 +201,7 @@ assert "PIKO_DESCRIPTOR_KINDS" not in source
 assert "descriptorName.indexOf('@') >= 0" in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
+assert "register == descriptor" in kotlin, "descriptor/result register alias guard missing"
 font_patch.write_text(kotlin)
 hush.write_text(source)
 print("Piko interface font classification isolated; HushGram settings and storage unchanged")
