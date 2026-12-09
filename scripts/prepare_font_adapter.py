@@ -67,6 +67,9 @@ source = source.replace(helper, helper + """
             String descriptorName = String.valueOf(descriptor);
             Boolean interfaceFont = PIKO_DESCRIPTOR_KINDS.computeIfAbsent(
                     descriptorName, Fonts::pikoInterfaceFontName);
+            // Unknown descriptors are not evidence of a creative/content font.
+            // Avoid cloning shared Typefaces on an unrecognized toString() value.
+            if (!interfaceFont && descriptorName.indexOf('@') >= 0) return original;
             return interfaceFont ? pikoApplyResolvedTypeface(original) : pikoKeepContentTypeface(original);
         } catch (Throwable ignored) { return original; }
     }
@@ -193,6 +196,7 @@ assert "Map<String, Boolean> PIKO_DESCRIPTOR_KINDS" in source
 assert "Utils.settingsReady() && chosen() != null" in source
 assert "original == null || !pikoFontActive()" in source
 assert "PIKO_DESCRIPTOR_KINDS.get(descriptor.getClass())" not in source
+assert "descriptorName.indexOf('@') >= 0" in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 font_patch.write_text(kotlin)
