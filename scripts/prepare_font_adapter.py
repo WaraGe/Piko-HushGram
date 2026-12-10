@@ -3,6 +3,22 @@ import json
 piko = Path("piko/extensions/instagram/src/main/java/app/morphe/extension/instagram/patches/customise/font/CustomFont.java").read_text()
 hush = Path("hushgram/extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/Fonts.java")
 source = hush.read_text()
+# Fail closed on partial application; repeated runs must not duplicate bytecode hooks.
+font_patch_path = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt")
+existing_patch = font_patch_path.read_text()
+java_markers = ("pikoInterfaceFontName(", "pikoDescriptorTypeface(", "pikoApplyResolvedTypeface(")
+kotlin_markers = ("hookPikoTypefaceRepository()", "hookPikoReactNativeFont()", "hookPikoComposeTypeface()")
+java_present = [marker in source for marker in java_markers]
+kotlin_present = [marker in existing_patch for marker in kotlin_markers]
+if all(java_present) and all(kotlin_present):
+    assert source.count("private static boolean pikoInterfaceFontName(") == 1
+    assert source.count("public static Typeface pikoDescriptorTypeface(") == 1
+    assert existing_patch.count("private fun BytecodePatchContext.hookPikoTypefaceRepository()") == 1
+    assert existing_patch.count("private fun BytecodePatchContext.hookPikoReactNativeFont()") == 1
+    assert existing_patch.count("private fun BytecodePatchContext.hookPikoComposeTypeface()") == 1
+    print("Font adapter already applied; no changes made")
+    raise SystemExit(0)
+assert not any(java_present) and not any(kotlin_present), "Partial font adapter detected; refusing duplicate injection"
 assert "public final class Fonts" in source
 assert "static Typeface styled(" in source
 assert "private static final String[] INTERFACE_FONT_NAMES" in piko
