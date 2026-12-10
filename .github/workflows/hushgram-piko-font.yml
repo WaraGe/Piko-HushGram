@@ -88,8 +88,8 @@ jobs:
           import hashlib
           import zipfile
           files = list(Path("hushgram/patches/build/libs").glob("*.mpp"))
-          if not files:
-              raise SystemExit("FAIL: no .mpp file was produced")
+          if len(files) != 1:
+              raise SystemExit(f"FAIL: expected exactly one .mpp, found {len(files)}: {files}")
           for path in files:
               if path.stat().st_size < 1024:
                   raise SystemExit(f"FAIL: suspiciously small MPP: {path}")
@@ -110,4 +110,4 @@ jobs:
           path: |
             hushgram/patches/build/libs/*.mpp
             hushgram/patches/build/reports/
-          if-no-files-found: warn
+          if-no-files-found: error
