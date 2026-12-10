@@ -16,6 +16,13 @@ if all(java_present) and all(kotlin_present):
     assert existing_patch.count("private fun BytecodePatchContext.hookPikoTypefaceRepository()") == 1
     assert existing_patch.count("private fun BytecodePatchContext.hookPikoReactNativeFont()") == 1
     assert existing_patch.count("private fun BytecodePatchContext.hookPikoComposeTypeface()") == 1
+    assert existing_patch.count("        hookPikoTypefaceRepository()") == 1
+    assert existing_patch.count("        hookPikoReactNativeFont()") == 1
+    assert existing_patch.count("        hookPikoComposeTypeface()") == 1
+    assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in existing_patch
+    assert existing_patch.count("invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED") >= 2
+    assert "Utils.settingsReady() && chosen() != null" in source
+    assert "return interfaceFont ? pikoApplyResolvedTypeface(original) : pikoKeepContentTypeface(original);" in source
     print("Font adapter already applied; no changes made")
     raise SystemExit(0)
 assert not any(java_present) and not any(kotlin_present), "Partial font adapter detected; refusing duplicate injection"
