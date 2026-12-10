@@ -37,6 +37,25 @@ jobs:
           # Only Piko's font substitution logic is the target of the future adapter.
           # Avoid copying Piko's Settings, SharedPref and other incompatible classes.
           python3 scripts/prepare_font_adapter.py
+      - name: Verify font adapter is idempotent
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import subprocess
+          paths = [
+              Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt"),
+              Path("hushgram/extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/Fonts.java"),
+          ]
+          before = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+          subprocess.run(["python3", "scripts/prepare_font_adapter.py"], check=True)
+          after = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+          if before != after:
+              raise SystemExit("FAIL: repeated font adapter preparation changed generated source")
+          print("PASS: second adapter run produced byte-identical sources")
+          PY
       - name: Compile focused HushGram font adapter
         working-directory: hushgram
         env:
