@@ -67,8 +67,12 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           font = Path("hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt").read_text()
-          for hook in ("hookPikoTypefaceRepository", "hookPikoReactNativeFont", "ComposePlatformTypefacesFingerprint", "PlatformSpanFingerprint"):
-              print(f"{hook}: {'static hook present (runtime unverified)' if hook in font else 'not implemented'}")
+          required = ("hookPikoTypefaceRepository", "hookPikoReactNativeFont", "hookPikoComposeTypeface", "PIKO_DESCRIPTOR", "PIKO_RESOLVED")
+          missing = [hook for hook in required if hook not in font]
+          if missing:
+              raise SystemExit(f"FAIL: missing font adapter symbols: {missing}")
+          for hook in required:
+              print(f"{hook}: static symbol present (runtime unverified)")
           print("This artifact is experimental and does not claim Piko font feature parity.")
           PY
       - name: Build MPP
@@ -100,7 +104,7 @@ jobs:
           print("Archive integrity verified; Instagram runtime behavior NOT verified.")
           PY
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: success()
         with:
           name: hushgram-piko-font-experimental
           path: |
