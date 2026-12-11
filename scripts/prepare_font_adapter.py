@@ -79,6 +79,10 @@ source = source.replace(helper, helper + """
                 copy = Typeface.create(original, original.getWeight(), original.isItalic());
                 PIKO_CONTENT_COPIES.put(original, new java.lang.ref.WeakReference<>(copy));
             }
+            // Typeface.create may return the same cached instance. Never mark
+            // the shared original as content-only: doing so suppresses feed/DM
+            // interface replacement globally for that Typeface.
+            if (copy == original) return original;
             PIKO_CONTENT_FONTS.put(copy, Boolean.TRUE);
             return copy;
         }
@@ -239,6 +243,7 @@ assert "descriptorName.indexOf('@') >= 0" not in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 assert "register == descriptor" in kotlin, "descriptor/result register alias guard missing"
+assert "if (copy == original) return original;" in source
 assert "new java.util.WeakHashMap" in source and "java.lang.ref.WeakReference<Typeface>" in source
 font_patch.write_text(kotlin)
 hush.write_text(source)
