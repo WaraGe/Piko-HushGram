@@ -22,6 +22,7 @@ if all(java_present) and all(kotlin_present):
     assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in existing_patch
     assert existing_patch.count("invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED") >= 2
     assert "Utils.settingsReady() && chosen() != null" in source
+    assert "if (injected == 0) refuse(" in existing_patch
     assert "return interfaceFont ? pikoApplyResolvedTypeface(original) : pikoKeepContentTypeface(original);" in source
     print("Font adapter already applied; no changes made")
     raise SystemExit(0)
@@ -114,6 +115,7 @@ hook = """
 /** Piko's TypefaceRepository resolver path, adapted to HushGram's font runtime. */
 private fun BytecodePatchContext.hookPikoTypefaceRepository() {
     val repositories = classesLoadingString("TypefaceRepository:load_typeface")
+    var injected = 0
     for (repository in repositories) {
         for (method in repository.methods) {
             if (method.returnType != TYPEFACE || method.implementation == null) continue
@@ -133,6 +135,7 @@ private fun BytecodePatchContext.hookPikoTypefaceRepository() {
                 // An in-place resolver can overwrite its descriptor with the Typeface;
                 // passing that Typeface as the descriptor silently misclassifies fonts.
                 if (register !in 0..15 || register == descriptor) continue
+                injected++
                 target.addInstructionsAtControlFlowLabel(at, \"\"\"
                     invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR
                     move-result-object v$register
@@ -140,6 +143,8 @@ private fun BytecodePatchContext.hookPikoTypefaceRepository() {
             }
         }
     }
+    if (injected == 0) refuse("Piko TypefaceRepository: zero safe return sites; font port unverified")
+    println("Piko TypefaceRepository hook sites: $injected")
 }
 
 """
@@ -150,6 +155,7 @@ rn_hook = '''
 /** Piko's React Native Optimistic font registration path. */
 private fun BytecodePatchContext.hookPikoReactNativeFont() {
     val candidates = classesLoadingString("Optimistic VF App Lite ")
+    var injected = 0
     for (candidate in candidates) {
         for (method in candidate.methods) {
             if (method.implementation == null) continue
@@ -162,6 +168,7 @@ private fun BytecodePatchContext.hookPikoReactNativeFont() {
             }.map { (at, instruction) -> at to (instruction as OneRegisterInstruction).registerA }
             val target = mutable(method)
             for ((at, register) in sites.sortedByDescending { it.first }) {
+                injected++
                 target.addInstructionsAtControlFlowLabel(at + 1, """
                     invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED
                     move-result-object v$register
@@ -169,6 +176,7 @@ private fun BytecodePatchContext.hookPikoReactNativeFont() {
             }
         }
     }
+    println("Piko React Native hook sites: $injected")
 }
 
 '''
@@ -182,6 +190,7 @@ compose_hook = '''
 /** Replace Compose's resolved Typeface before it is wrapped in its result object. */
 private fun BytecodePatchContext.hookPikoComposeTypeface() {
     val candidates = classesLoadingString("null cannot be cast to non-null type androidx.compose.ui.text.platform.AndroidTypeface")
+    var injected = 0
     for (candidate in candidates) {
         for (method in candidate.methods) {
             if (method.implementation == null) continue
@@ -198,6 +207,7 @@ private fun BytecodePatchContext.hookPikoComposeTypeface() {
             for ((at, register) in sites.sortedByDescending { it.first }) {
                 // Compose does not guarantee that its first argument is a font descriptor.
                 // Reuse the content-Typeface registry instead of misclassifying it.
+                injected++
                 target.addInstructionsAtControlFlowLabel(at, """
                     invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED
                     move-result-object v$register
@@ -205,6 +215,7 @@ private fun BytecodePatchContext.hookPikoComposeTypeface() {
             }
         }
     }
+    println("Piko Compose hook sites: $injected")
 }
 
 '''
