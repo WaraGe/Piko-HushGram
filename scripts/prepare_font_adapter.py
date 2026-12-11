@@ -98,7 +98,10 @@ source = source.replace(helper, helper + """
     public static Typeface pikoDescriptorTypeface(Object descriptor, Typeface original) {
         if (descriptor == null || original == null || !pikoFontActive()) return original;
         try {
-            boolean interfaceFont = pikoInterfaceFontName(String.valueOf(descriptor));
+            // Opaque Object.toString() identities are not font names.
+            String descriptorName = String.valueOf(descriptor);
+            if (descriptorName.matches("^[A-Za-z0-9_.$]+@[0-9a-fA-F]+$")) return original;
+            boolean interfaceFont = pikoInterfaceFontName(descriptorName);
             return interfaceFont ? pikoApplyResolvedTypeface(original) : pikoKeepContentTypeface(original);
         } catch (Throwable ignored) { return original; }
     }
@@ -234,12 +237,12 @@ kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin
 assert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source
-assert "boolean interfaceFont = pikoInterfaceFontName(String.valueOf(descriptor));" in source
+assert "boolean interfaceFont = pikoInterfaceFontName(descriptorName);" in source
 assert "Utils.settingsReady() && chosen() != null" in source
 assert "original == null || !pikoFontActive()" in source
 assert "PIKO_INTERFACE_DESCRIPTORS" not in source
 assert "PIKO_DESCRIPTOR_KINDS" not in source
-assert "descriptorName.indexOf('@') >= 0" not in source
+assert 'descriptorName.matches("^[A-Za-z0-9_.$]+@[0-9a-fA-F]+$")' in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 assert "register == descriptor" in kotlin, "descriptor/result register alias guard missing"
