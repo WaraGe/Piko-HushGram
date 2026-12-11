@@ -64,6 +64,9 @@ source = source.replace(helper, helper + """
     // Typeface objects can be produced for every feed/DM render. Use weak keys
     // so the adapter does not retain every original Typeface indefinitely.
     // All access is synchronized; WeakHashMap itself is not thread-safe.
+    // Piko caches descriptor classification by class, not by unstable identity strings.
+    private static final java.util.Map<Class<?>, Boolean> PIKO_INTERFACE_DESCRIPTORS =
+            new java.util.concurrent.ConcurrentHashMap<Class<?>, Boolean>();
     private static final java.util.Map<Typeface, Boolean> PIKO_CONTENT_FONTS =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<Typeface, Boolean>());
     private static final java.util.Map<Typeface, java.lang.ref.WeakReference<Typeface>> PIKO_CONTENT_COPIES =
@@ -93,11 +96,11 @@ source = source.replace(helper, helper + """
     public static Typeface pikoDescriptorTypeface(Object descriptor, Typeface original) {
         if (descriptor == null || original == null || !pikoFontActive()) return original;
         try {
-            String descriptorName = String.valueOf(descriptor);
-            boolean interfaceFont = pikoInterfaceFontName(descriptorName);
-            // Unknown descriptors are not evidence of a creative/content font.
-            // Avoid cloning shared Typefaces on an unrecognized toString() value.
-            if (!interfaceFont && descriptorName.indexOf('@') >= 0) return original;
+            Boolean interfaceFont = PIKO_INTERFACE_DESCRIPTORS.get(descriptor.getClass());
+            if (interfaceFont == null) {
+                interfaceFont = pikoInterfaceFontName(String.valueOf(descriptor));
+                PIKO_INTERFACE_DESCRIPTORS.put(descriptor.getClass(), interfaceFont);
+            }
             return interfaceFont ? pikoApplyResolvedTypeface(original) : pikoKeepContentTypeface(original);
         } catch (Throwable ignored) { return original; }
     }
@@ -233,11 +236,11 @@ kotlin = kotlin.replace(marker, hook + marker, 1)
 assert "private fun BytecodePatchContext.hookPikoTypefaceRepository()" in kotlin, "repository hook definition missing"
 assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in kotlin
 assert "pikoApplyResolvedTypeface" in source and "pikoKeepContentTypeface" in source
-assert "boolean interfaceFont = pikoInterfaceFontName(descriptorName);" in source
+assert "PIKO_INTERFACE_DESCRIPTORS.put(descriptor.getClass(), interfaceFont);" in source
 assert "Utils.settingsReady() && chosen() != null" in source
 assert "original == null || !pikoFontActive()" in source
 assert "PIKO_DESCRIPTOR_KINDS" not in source
-assert "descriptorName.indexOf('@') >= 0" in source
+assert "descriptorName.indexOf('@') >= 0" not in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 assert "register == descriptor" in kotlin, "descriptor/result register alias guard missing"
