@@ -99,9 +99,26 @@ source = source.replace(helper, helper + """
     public static Typeface pikoDescriptorTypeface(Object descriptor, Typeface original) {
         if (descriptor == null || original == null || !pikoFontActive()) return original;
         try {
-            // Opaque Object.toString() identities are not font names.
-            String descriptorName = String.valueOf(descriptor);
-            if (descriptorName.matches("^[A-Za-z0-9_.$]+@[0-9a-fA-F]+$")) return original;
+            // Do not infer font family from an arbitrary object's toString().
+            // A descriptor can be an opaque Instagram object, and treating an
+            // unknown descriptor as content poisons shared Typeface instances.
+            String descriptorName = null;
+            if (descriptor instanceof CharSequence) {
+                descriptorName = descriptor.toString();
+            } else {
+                for (String getter : new String[]{"getFontFamily", "getFamilyName", "getFontName"}) {
+                    try {
+                        java.lang.reflect.Method m = descriptor.getClass().getMethod(getter);
+                        if (m.getParameterTypes().length != 0 || m.getReturnType() != String.class) continue;
+                        Object value = m.invoke(descriptor);
+                        if (value instanceof String) {
+                            descriptorName = (String) value;
+                            break;
+                        }
+                    } catch (ReflectiveOperationException ignored) { }
+                }
+            }
+            if (descriptorName == null || descriptorName.isEmpty()) return original;
             boolean interfaceFont = pikoInterfaceFontName(descriptorName);
             return interfaceFont ? pikoApplyResolvedTypeface(original) : pikoKeepContentTypeface(original);
         } catch (Throwable ignored) { return original; }
@@ -247,7 +264,8 @@ assert "Utils.settingsReady() && chosen() != null" in source
 assert "original == null || !pikoFontActive()" in source
 assert "PIKO_INTERFACE_DESCRIPTORS" not in source
 assert "PIKO_DESCRIPTOR_KINDS" not in source
-assert 'descriptorName.matches("^[A-Za-z0-9_.$]+@[0-9a-fA-F]+$")' in source
+assert "descriptor instanceof CharSequence" in source
+assert "if (descriptorName == null || descriptorName.isEmpty()) return original;" in source
 assert "$PIKO_RESOLVED" in kotlin, "descriptor hook not connected"
 assert "if (descriptor !in 0..15) continue" in kotlin, "unsafe descriptor register"
 assert "register == descriptor" in kotlin, "descriptor/result register alias guard missing"
