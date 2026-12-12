@@ -110,4 +110,6 @@ jobs:
           path: |
             hushgram/patches/build/libs/*.mpp
             hushgram/patches/build/reports/
+            hushgram/patches/src/main/kotlin/app/morphe/patches/instagram/misc/font/FontPatch.kt
+            hushgram/extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/Fonts.java
           if-no-files-found: error
