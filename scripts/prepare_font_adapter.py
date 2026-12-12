@@ -180,6 +180,7 @@ private fun BytecodePatchContext.hookPikoReactNativeFont() {
             }
         }
     }
+    if (injected == 0) refuse("Piko React Native: zero Typeface resolver sites; DM font coverage unverified")
     println("Piko React Native hook sites: $injected")
 }
 
@@ -188,6 +189,7 @@ kotlin = kotlin.replace(marker, rn_hook + marker, 1)
 assert marker in kotlin and kotlin.count("        hookPikoTypefaceRepository()") == 1, "repository hook insertion failed"
 assert kotlin.count("        hookPikoReactNativeFont()") == 1, "React Native hook insertion failed"
 assert "private fun BytecodePatchContext.hookPikoReactNativeFont()" in kotlin, "React Native hook definition missing"
+assert 'if (injected == 0) refuse("Piko React Native: zero Typeface resolver sites; DM font coverage unverified")' in kotlin
 
 # Compose resolves fonts outside Instagram's classic typeface repository.
 compose_hook = '''
