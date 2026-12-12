@@ -22,6 +22,7 @@ if all(java_present) and all(kotlin_present):
     assert "invoke-static { v$descriptor, v$register }, $PIKO_DESCRIPTOR" in existing_patch
     assert existing_patch.count("invoke-static/range { v$register .. v$register }, $PIKO_RESOLVED") >= 2
     assert "Utils.settingsReady() && chosen() != null" in source
+    assert "if (injected == 0) refuse(\"Piko Compose: zero Typeface constructor sites; Compose font coverage unverified\")" in existing_patch
     assert "if (injected == 0) refuse(" in existing_patch
     assert "return interfaceFont ? pikoApplyResolvedTypeface(original) : pikoKeepContentTypeface(original);" in source
     print("Font adapter already applied; no changes made")
@@ -221,6 +222,7 @@ private fun BytecodePatchContext.hookPikoComposeTypeface() {
             }
         }
     }
+    if (injected == 0) refuse("Piko Compose: zero Typeface constructor sites; Compose font coverage unverified")
     println("Piko Compose hook sites: $injected")
 }
 
@@ -228,6 +230,7 @@ private fun BytecodePatchContext.hookPikoComposeTypeface() {
 kotlin = kotlin.replace(marker, compose_hook + marker, 1)
 assert kotlin.count("        hookPikoComposeTypeface()") == 1
 assert kotlin.count("private fun BytecodePatchContext.hookPikoComposeTypeface()") == 1
+assert "Piko Compose: zero Typeface constructor sites; Compose font coverage unverified" in kotlin
 assert "private fun BytecodePatchContext.hookPikoComposeTypeface()" in kotlin
 # The new RN/Compose hooks use the content-aware adapter directly.
 # Never globally replace PRISM_TYPEFACE: HushGram's pre-existing Prism
